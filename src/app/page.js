@@ -1,69 +1,80 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { motion } from "motion/react";
+import AuthCard from "@/components/auth/AuthCard";
+import MiniRoadmapPreview from "@/components/landing/MiniRoadmapPreview";
+
+export default function LandingPage() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <div className="min-h-screen flex flex-col lg:flex-row bg-[var(--bg-primary)]">
+      {/* Left — Hero Section */}
+      <div className="flex-1 flex flex-col justify-center px-8 py-16 lg:px-16 xl:px-24 relative overflow-hidden">
+        {/* Subtle background glow */}
+        <div
+          className="absolute top-1/4 left-1/4 w-[500px] h-[500px] rounded-full blur-[120px] pointer-events-none"
+          style={{
+            background:
+              "radial-gradient(circle, var(--accent-muted) 0%, transparent 70%)",
+          }}
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.js
-            </code>{" "}
-            file.
+
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, ease: "easeOut" }}
+          className="relative z-10 max-w-xl"
+        >
+          {/* Badge */}
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[var(--accent-muted)] border border-[var(--accent-primary)]/20 mb-8">
+            <div className="w-1.5 h-1.5 rounded-full bg-[var(--accent-primary)] animate-pulse" />
+            <span className="text-xs font-medium text-[var(--accent-primary)]">
+              AI-Powered Learning Paths
+            </span>
+          </div>
+
+          {/* Headline */}
+          <h1 className="font-display text-5xl lg:text-6xl xl:text-7xl font-bold leading-[1.05] tracking-tight mb-6">
+            <span className="text-[var(--text-primary)]">Learn Anything.</span>
+            <br />
+            <span className="text-gradient">Know What Comes Next.</span>
           </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+
+          {/* Subheadline */}
+          <p className="text-lg lg:text-xl text-[var(--text-secondary)] leading-relaxed mb-10 max-w-md">
+            Turn any skill into a personalized learning journey powered by AI.
+            From beginner to mastery, one step at a time.
           </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+
+
+        </motion.div>
+
+        {/* Floating Mini Roadmap */}
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ delay: 0.8, duration: 0.6 }}
+          className="relative z-10 max-w-xl"
+        >
+          <div className="rounded-[var(--radius-xl)] bg-[var(--bg-secondary)]/60 border border-[var(--border-subtle)] p-6 backdrop-blur-sm">
+            <div className="text-xs font-medium text-[var(--text-tertiary)] uppercase tracking-wider mb-4">
+              Sample Learning Path
+            </div>
+            <MiniRoadmapPreview />
+          </div>
+        </motion.div>
+      </div>
+
+      {/* Right — Auth Section */}
+      <div className="flex-1 flex items-center justify-center px-6 py-16 lg:py-0 lg:border-l border-[var(--border-subtle)] bg-[var(--bg-primary)]">
+        <motion.div
+          initial={{ opacity: 0, x: 30 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ delay: 0.3, duration: 0.6, ease: "easeOut" }}
+          className="w-full"
+        >
+          <AuthCard />
+        </motion.div>
+      </div>
     </div>
   );
 }

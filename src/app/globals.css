@@ -1,26 +1,264 @@
 @import "tailwindcss";
 
+/* ========================================
+   SKILLPATH AI — DESIGN SYSTEM
+   Aesthetic: Precision Craft (Luxury Minimal × Playful Progression)
+   ======================================== */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Base surfaces */
+  --bg-primary: #0A0A0F;
+  --bg-secondary: #12121A;
+  --bg-tertiary: #1A1A25;
+  --bg-elevated: #222233;
+
+  /* Borders */
+  --border-subtle: #2A2A3A;
+  --border-medium: #3A3A50;
+
+  /* Text */
+  --text-primary: #F0F0F5;
+  --text-secondary: #8888A0;
+  --text-tertiary: #55556A;
+  --text-inverse: #0A0A0F;
+
+  /* Primary accent — Electric Indigo */
+  --accent-primary: #6C5CE7;
+  --accent-primary-hover: #7B6FF0;
+  --accent-glow: #A78BFA;
+  --accent-muted: #6C5CE720;
+
+  /* Secondary accent — Cyan */
+  --accent-secondary: #00D2FF;
+  --accent-secondary-muted: #00D2FF20;
+
+  /* Node states */
+  --node-completed: #00C853;
+  --node-completed-glow: #00C85340;
+  --node-current: #6C5CE7;
+  --node-current-glow: #6C5CE740;
+  --node-available: #3A3A50;
+  --node-available-hover: #4A4A60;
+  --node-locked: #1E1E2A;
+  --node-locked-text: #44445A;
+  --node-milestone: #FFB800;
+  --node-milestone-glow: #FFB80040;
+  --node-final: #FF6B6B;
+  --node-final-glow: #FF6B6B40;
+
+  /* Spacing base */
+  --space-unit: 4px;
+
+  /* Radius */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+
+  /* Transitions */
+  --transition-fast: 150ms ease;
+  --transition-base: 250ms ease;
+  --transition-slow: 400ms ease;
+
+  /* Shadows */
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.3), 0 0 0 1px var(--border-subtle);
+  --shadow-elevated: 0 8px 32px rgba(0, 0, 0, 0.4), 0 0 0 1px var(--border-subtle);
+  --shadow-glow-primary: 0 0 24px var(--accent-muted);
+  --shadow-glow-node: 0 0 20px var(--node-current-glow);
 }
 
+/* Tailwind v4 theme extension */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--bg-primary);
+  --color-foreground: var(--text-primary);
+  --font-sans: var(--font-dm-sans);
+  --font-display: var(--font-space-grotesk);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* ========================================
+   BASE STYLES
+   ======================================== */
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-medium) transparent;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-dm-sans), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ========================================
+   KEYFRAME ANIMATIONS
+   ======================================== */
+
+@keyframes pulse-glow {
+  0%, 100% {
+    box-shadow: 0 0 8px var(--node-current-glow), 0 0 24px var(--node-current-glow);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 16px var(--node-current-glow), 0 0 40px var(--node-current-glow);
+    transform: scale(1.05);
+  }
+}
+
+@keyframes node-reveal {
+  from {
+    opacity: 0;
+    transform: scale(0.6) translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes path-draw {
+  from {
+    stroke-dashoffset: 100%;
+  }
+  to {
+    stroke-dashoffset: 0%;
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes check-pop {
+  0% {
+    transform: scale(0);
+    opacity: 0;
+  }
+  50% {
+    transform: scale(1.2);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes gradient-shift {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+/* ========================================
+   UTILITY CLASSES
+   ======================================== */
+
+.font-display {
+  font-family: var(--font-space-grotesk), system-ui, sans-serif;
+}
+
+.text-gradient {
+  background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.glass-card {
+  background: rgba(18, 18, 26, 0.7);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border-subtle);
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 2.5s ease-in-out infinite;
+}
+
+.animate-float {
+  animation: float 4s ease-in-out infinite;
+}
+
+.animate-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--bg-tertiary) 25%,
+    var(--bg-elevated) 50%,
+    var(--bg-tertiary) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 2s infinite;
+}
+
+.animate-gradient {
+  background-size: 200% 200%;
+  animation: gradient-shift 3s ease infinite;
+}
+
+/* Path drawing for SVG */
+.path-completed {
+  stroke: var(--node-completed);
+  stroke-opacity: 0.6;
+}
+
+.path-current {
+  stroke: var(--accent-primary);
+  stroke-dasharray: 8 4;
+  stroke-opacity: 0.8;
+}
+
+.path-locked {
+  stroke: var(--border-subtle);
+  stroke-dasharray: 4 8;
+  stroke-opacity: 0.3;
+}
+
+/* ========================================
+   SCROLLBAR
+   ======================================== */
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-medium);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-tertiary);
 }
