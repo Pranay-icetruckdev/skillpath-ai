@@ -133,6 +133,18 @@ export default function RoadmapNode({ node, index, onClick, position = "left" })
       >
         <span
           className={cn(
+            "text-[10px] font-mono uppercase tracking-wider mb-0.5",
+            node.status === "completed"
+              ? "text-emerald-400/80"
+              : node.status === "current"
+              ? "text-[var(--accent-secondary)] font-bold"
+              : "text-[var(--text-tertiary)]"
+          )}
+        >
+          Level {node.levelNumber || node.order || index + 1}
+        </span>
+        <span
+          className={cn(
             "text-sm font-semibold leading-tight",
             node.status === "completed" && "text-[var(--node-completed)]",
             node.status === "current" && "text-[var(--text-primary)]",

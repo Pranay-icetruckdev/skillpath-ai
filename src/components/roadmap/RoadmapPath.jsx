@@ -4,10 +4,12 @@ import { useState, useRef, useEffect } from "react";
 import RoadmapNode from "./RoadmapNode";
 import StageHeader from "./StageHeader";
 import NodeDetailPanel from "./NodeDetailPanel";
+import { useRoadmaps } from "@/lib/supabase/roadmap-context";
 
 export default function RoadmapPath({ roadmap }) {
   const [selectedNode, setSelectedNode] = useState(null);
   const currentRef = useRef(null);
+  const { updateNodeStatus } = useRoadmaps();
 
   // Group nodes by stage
   const stageGroups = roadmap.stages.map((stage) => ({
@@ -181,6 +183,10 @@ export default function RoadmapPath({ roadmap }) {
           node={selectedNode}
           stage={selectedStage}
           onClose={() => setSelectedNode(null)}
+          onMarkComplete={(nodeId) => {
+            updateNodeStatus(roadmap.id, nodeId, "completed");
+            setSelectedNode((prev) => (prev ? { ...prev, status: "completed" } : null));
+          }}
         />
       )}
     </div>

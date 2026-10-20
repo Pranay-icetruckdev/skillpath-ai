@@ -1,41 +1,116 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
-import { Check, Loader2, Sparkles } from "lucide-react";
+import {
+  Check,
+  Loader2,
+  Sparkles,
+  Key,
+  AlertCircle,
+  ArrowRight,
+  BookOpen,
+  Layers,
+} from "lucide-react";
 import Button from "@/components/ui/Button";
+import { useAuth } from "@/lib/supabase/auth-context";
+import { useRoadmaps } from "@/lib/supabase/roadmap-context";
 
-const steps = [
-  "Understanding your goal",
-  "Mapping prerequisites",
-  "Structuring learning stages",
-  "Selecting practice topics",
-  "Creating your progression",
+const generationPhases = [
+  "Analyzing skill goals & learning parameters...",
+  "Integrating profile background & existing skills...",
+  "Querying Gemini API for personalized progression...",
+  "Synthesizing levels, curated resources & practice challenges...",
+  "Finalizing your custom learning journey...",
 ];
 
-export default function GeneratingAnimation() {
+export default function GeneratingAnimation({ formData }) {
   const [currentStep, setCurrentStep] = useState(0);
   const [isComplete, setIsComplete] = useState(false);
+  const [createdRoadmapId, setCreatedRoadmapId] = useState(null);
+  const [summaryStats, setSummaryStats] = useState({ levels: 0, stages: 0 });
+  const [errorMessage, setErrorMessage] = useState("");
+
+  const hasInitiatedRef = useRef(false);
   const router = useRouter();
+  const { profile } = useAuth();
+  const { createRoadmap } = useRoadmaps();
+
+  const runGeneration = async () => {
+    setErrorMessage("");
+
+    try {
+      const payload = {
+        formData,
+        profile,
+      };
+
+      const res = await fetch("/api/generate-roadmap", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await res.json();
+
+      const roadmapData = data.roadmap || data.fallbackData;
+
+      if (!roadmapData) {
+        throw new Error(data.error || "Failed to generate roadmap curriculum.");
+      }
+
+      // Save to Supabase roadmap store
+      const savedRoadmap = await createRoadmap(roadmapData);
+
+      setSummaryStats({
+        levels: roadmapData.nodes?.length || 0,
+        stages: roadmapData.stages?.length || 0,
+      });
+
+      if (savedRoadmap?.id) {
+        setCreatedRoadmapId(savedRoadmap.id);
+      }
+
+      // Smooth delay so user can see all steps complete
+      setTimeout(() => {
+        setIsComplete(true);
+      }, 800);
+    } catch (err) {
+      console.error("Roadmap generation failed:", err);
+      setErrorMessage(err.message || "An error occurred while generating.");
+    }
+  };
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrentStep((prev) => {
-        if (prev >= steps.length - 1) {
-          clearInterval(interval);
-          setTimeout(() => setIsComplete(true), 600);
-          return prev;
-        }
-        return prev + 1;
-      });
-    }, 800);
+    if (hasInitiatedRef.current) return;
+    hasInitiatedRef.current = true;
 
-    return () => clearInterval(interval);
+    // Advance generation steps smoothly
+    const stepInterval = setInterval(() => {
+      setCurrentStep((prev) => {
+        if (prev < generationPhases.length - 1) {
+          return prev + 1;
+        }
+        return prev;
+      });
+    }, 1100);
+
+    runGeneration();
+
+    return () => clearInterval(stepInterval);
   }, []);
 
+  const handleStartLearning = () => {
+    if (createdRoadmapId) {
+      router.push(`/roadmap/${createdRoadmapId}`);
+    } else {
+      router.push("/dashboard/roadmaps");
+    }
+  };
+
   return (
-    <div className="flex flex-col items-center justify-center min-h-[60vh] text-center px-4">
+    <div className="flex flex-col items-center justify-center min-h-[60vh] text-center px-4 max-w-lg mx-auto">
       <AnimatePresence mode="wait">
         {!isComplete ? (
           <motion.div
@@ -43,71 +118,77 @@ export default function GeneratingAnimation() {
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.95 }}
-            className="space-y-8"
+            className="w-full space-y-8"
           >
-            {/* Animated icon */}
+            {/* Animated glowing icon */}
             <motion.div
               animate={{ rotate: 360 }}
-              transition={{ duration: 3, repeat: Infinity, ease: "linear" }}
-              className="w-16 h-16 mx-auto rounded-full bg-[var(--accent-muted)] flex items-center justify-center"
+              transition={{ duration: 4, repeat: Infinity, ease: "linear" }}
+              className="w-16 h-16 mx-auto rounded-full bg-[var(--accent-muted)] border border-[var(--accent-primary)]/30 flex items-center justify-center shadow-[var(--shadow-glow-primary)]"
             >
               <Sparkles className="w-8 h-8 text-[var(--accent-primary)]" />
             </motion.div>
 
             <div>
+              <span className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-secondary)] mb-1 block">
+                Gemini AI Curriculum Engine
+              </span>
               <h2 className="font-display text-2xl font-bold text-[var(--text-primary)] mb-2">
-                Building your learning path...
+                Crafting Your {formData?.skill || "Skill"} Roadmap
               </h2>
               <p className="text-sm text-[var(--text-secondary)]">
-                Our AI is crafting your personalized roadmap
+                Blending your chosen focus ({formData?.level}) with profile background
               </p>
             </div>
 
             {/* Step checklist */}
-            <div className="space-y-3 text-left max-w-xs mx-auto">
-              {steps.map((step, i) => {
-                const isStepComplete = i < currentStep;
-                const isStepCurrent = i === currentStep;
+            <div className="space-y-3 text-left max-w-sm mx-auto">
+              {generationPhases.map((phase, i) => {
+                const isPhaseComplete = i < currentStep;
+                const isPhaseCurrent = i === currentStep;
 
                 return (
                   <motion.div
-                    key={step}
+                    key={phase}
                     initial={{ opacity: 0, x: -10 }}
                     animate={{ opacity: 1, x: 0 }}
                     transition={{ delay: i * 0.1 }}
                     className="flex items-center gap-3"
                   >
                     <div className="w-5 h-5 flex-shrink-0 flex items-center justify-center">
-                      {isStepComplete ? (
-                        <motion.div
-                          initial={{ scale: 0 }}
-                          animate={{ scale: 1 }}
-                          className="w-5 h-5 rounded-full bg-[var(--node-completed)] flex items-center justify-center"
-                        >
+                      {isPhaseComplete ? (
+                        <div className="w-5 h-5 rounded-full bg-[var(--node-completed)] flex items-center justify-center">
                           <Check className="w-3 h-3 text-white" />
-                        </motion.div>
-                      ) : isStepCurrent ? (
+                        </div>
+                      ) : isPhaseCurrent ? (
                         <Loader2 className="w-5 h-5 text-[var(--accent-primary)] animate-spin" />
                       ) : (
                         <div className="w-2 h-2 rounded-full bg-[var(--border-subtle)]" />
                       )}
                     </div>
                     <span
-                      className="text-sm"
+                      className="text-xs font-medium"
                       style={{
-                        color: isStepComplete
+                        color: isPhaseComplete
                           ? "var(--node-completed)"
-                          : isStepCurrent
+                          : isPhaseCurrent
                           ? "var(--text-primary)"
                           : "var(--text-tertiary)",
                       }}
                     >
-                      {step}
+                      {phase}
                     </span>
                   </motion.div>
                 );
               })}
             </div>
+
+            {errorMessage && (
+              <div className="p-3.5 rounded-[var(--radius-md)] bg-red-500/10 border border-red-500/20 text-red-400 text-xs flex items-center gap-2 text-left">
+                <AlertCircle className="w-4 h-4 flex-shrink-0" />
+                <span>{errorMessage}</span>
+              </div>
+            )}
           </motion.div>
         ) : (
           <motion.div
@@ -115,31 +196,54 @@ export default function GeneratingAnimation() {
             initial={{ opacity: 0, scale: 0.9, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             transition={{ duration: 0.5, ease: "easeOut" }}
-            className="space-y-6"
+            className="w-full space-y-6"
           >
+            {/* Success icon */}
             <motion.div
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
-              transition={{ type: "spring", stiffness: 200, delay: 0.2 }}
-              className="w-20 h-20 mx-auto rounded-full bg-[var(--node-completed)] flex items-center justify-center"
+              transition={{ type: "spring", stiffness: 200, delay: 0.15 }}
+              className="w-20 h-20 mx-auto rounded-full bg-[var(--node-completed)] flex items-center justify-center shadow-[var(--node-completed-glow)]"
             >
               <Check className="w-10 h-10 text-white" />
             </motion.div>
 
             <div>
+              <span className="text-xs font-semibold uppercase tracking-wider text-[var(--node-completed)] mb-1 block">
+                Progression System Ready
+              </span>
               <h2 className="font-display text-3xl font-bold text-[var(--text-primary)] mb-2">
-                Your path is ready!
+                {formData?.skill} Roadmap Created!
               </h2>
               <p className="text-sm text-[var(--text-secondary)]">
-                Your personalized learning roadmap has been created
+                Structured into progressive stages with lessons, resources, and milestone checkpoints.
               </p>
             </div>
 
-            <Button
-              size="lg"
-              onClick={() => router.push("/roadmap/roadmap-react")}
-            >
-              Start Learning
+            {/* Generated Stats Pill */}
+            {summaryStats.levels > 0 && (
+              <div className="flex items-center justify-center gap-6 py-3 px-5 rounded-[var(--radius-lg)] bg-[var(--bg-secondary)] border border-[var(--border-subtle)] w-fit mx-auto text-xs">
+                <div className="flex items-center gap-1.5 text-[var(--text-secondary)]">
+                  <Layers className="w-4 h-4 text-[var(--accent-primary)]" />
+                  <span className="font-semibold text-[var(--text-primary)]">
+                    {summaryStats.stages}
+                  </span>{" "}
+                  Stages
+                </div>
+                <div className="w-px h-4 bg-[var(--border-subtle)]" />
+                <div className="flex items-center gap-1.5 text-[var(--text-secondary)]">
+                  <BookOpen className="w-4 h-4 text-emerald-400" />
+                  <span className="font-semibold text-[var(--text-primary)]">
+                    {summaryStats.levels}
+                  </span>{" "}
+                  Progression Levels
+                </div>
+              </div>
+            )}
+
+            <Button size="lg" onClick={handleStartLearning} className="w-full sm:w-auto">
+              Start Learning Now
+              <ArrowRight className="w-4 h-4 ml-1" />
             </Button>
           </motion.div>
         )}

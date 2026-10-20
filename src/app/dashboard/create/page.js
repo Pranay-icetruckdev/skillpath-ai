@@ -109,7 +109,7 @@ export default function CreateRoadmapPage() {
   if (isGenerating) {
     return (
       <DashboardLayout>
-        <GeneratingAnimation />
+        <GeneratingAnimation formData={formData} />
       </DashboardLayout>
     );
   }

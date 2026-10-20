@@ -10,13 +10,16 @@ import { calcProgress } from "@/lib/utils";
 export default function ContinueLearning({ roadmap }) {
   if (!roadmap) return null;
 
-  const progress = calcProgress(roadmap.completedCount, roadmap.totalCount);
-  const currentNode = roadmap.nodes.find((n) => n.status === "current");
-  const currentStage = roadmap.stages.find(
+  const nodes = Array.isArray(roadmap.nodes) ? roadmap.nodes : [];
+  const stages = Array.isArray(roadmap.stages) ? roadmap.stages : [];
+
+  const progress = calcProgress(roadmap.completedCount || 0, roadmap.totalCount || nodes.length);
+  const currentNode = nodes.find((n) => n.status === "current") || nodes[0];
+  const currentStage = stages.find(
     (s) => s.id === currentNode?.stageId
   );
   const stageIndex =
-    roadmap.stages.findIndex((s) => s.id === currentNode?.stageId) + 1;
+    stages.findIndex((s) => s.id === currentNode?.stageId) + 1 || 1;
 
   return (
     <motion.div
@@ -92,7 +95,7 @@ export default function ContinueLearning({ roadmap }) {
 
           {/* Mini node progress dots */}
           <div className="flex items-center gap-1.5 mt-6 pt-5 border-t border-[var(--border-subtle)]">
-            {roadmap.nodes.slice(0, 19).map((node) => (
+            {nodes.slice(0, 19).map((node) => (
               <div
                 key={node.id}
                 className="relative group"
