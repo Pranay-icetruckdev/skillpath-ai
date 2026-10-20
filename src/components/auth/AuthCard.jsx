@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Sparkles, Loader2, AlertCircle, CheckCircle2, User, Mail, Lock } from "lucide-react";
+import { Loader2, AlertCircle, CheckCircle2, User, Mail, Lock } from "lucide-react";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
+import Logo from "@/components/ui/Logo";
 import { useAuth } from "@/lib/supabase/auth-context";
 
 export default function AuthCard() {
@@ -146,13 +147,8 @@ export default function AuthCard() {
 
         {/* Header */}
         <div className="text-center mb-6">
-          <div className="inline-flex items-center gap-2 mb-3">
-            <div className="w-9 h-9 rounded-[var(--radius-md)] bg-[var(--accent-primary)] flex items-center justify-center shadow-[var(--shadow-glow-primary)]">
-              <Sparkles className="w-5 h-5 text-white" />
-            </div>
-            <span className="font-display text-xl font-semibold text-[var(--text-primary)]">
-              SkillPath<span className="text-[var(--accent-primary)]"> AI</span>
-            </span>
+          <div className="flex justify-center mb-4">
+            <Logo href="" size={36} textClassName="text-xl" />
           </div>
           <h2 className="font-display text-2xl font-bold text-[var(--text-primary)] mb-1">
             {isLogin ? "Welcome back" : "Create your account"}

@@ -68,7 +68,7 @@ export default function RoadmapNode({ node, index, onClick, position = "left" })
       return <Check className="w-5 h-5 text-white" strokeWidth={3} />;
     }
     if (node.status === "current") {
-      return <div className="w-3 h-3 rounded-full bg-white animate-pulse" />;
+      return <div className="w-3.5 h-3.5 rounded-full bg-neutral-950 animate-pulse" />;
     }
     if (node.status === "locked") {
       return <Lock className="w-4 h-4 text-[var(--text-tertiary)]" />;

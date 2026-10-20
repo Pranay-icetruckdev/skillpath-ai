@@ -4,13 +4,13 @@ import { cn } from "@/lib/utils";
 
 const variants = {
   primary:
-    "bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-white shadow-[var(--shadow-glow-primary)]",
+    "bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-neutral-950 font-semibold shadow-[var(--shadow-glow-primary)]",
   secondary:
     "bg-transparent border border-[var(--border-medium)] text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] hover:border-[var(--accent-primary)]",
   ghost:
     "bg-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]",
   success:
-    "bg-[var(--node-completed)] hover:brightness-110 text-white",
+    "bg-[var(--node-completed)] hover:brightness-110 text-white font-medium",
 };
 
 const sizes = {

@@ -101,9 +101,9 @@ export default function NodeDetailPanel({ node, stage, onClose, onMarkComplete }
 
                 <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-[var(--radius-sm)] bg-[var(--bg-tertiary)] border border-[var(--border-subtle)] capitalize">
                   {node.type === "final" ? (
-                    <span className="text-amber-400 font-semibold">★ Capstone Project</span>
+                    <span className="text-orange-400 font-semibold">★ Capstone Project</span>
                   ) : node.type === "milestone" ? (
-                    <span className="text-purple-400 font-semibold">◆ Stage Milestone</span>
+                    <span className="text-amber-400 font-semibold">◆ Stage Milestone</span>
                   ) : (
                     <span>● Core Lesson</span>
                   )}
@@ -227,7 +227,7 @@ export default function NodeDetailPanel({ node, stage, onClose, onMarkComplete }
                 <div className="mb-6">
                   <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-tertiary)] mb-2.5 flex items-center justify-between">
                     <span className="flex items-center gap-1.5">
-                      <Target className="w-3.5 h-3.5 text-purple-400" />
+                      <Target className="w-3.5 h-3.5 text-amber-400" />
                       Mastery Checklist
                     </span>
                     <span className="text-[11px] font-mono text-[var(--text-tertiary)]">

@@ -6,45 +6,45 @@
    ======================================== */
 
 :root {
-  /* Base surfaces */
-  --bg-primary: #0A0A0F;
-  --bg-secondary: #12121A;
-  --bg-tertiary: #1A1A25;
-  --bg-elevated: #222233;
+  /* Base surfaces — Charcoal/Black palette */
+  --bg-primary: #171717;        /* Background requested: #171717 */
+  --bg-secondary: #1C1C1C;      /* Secondary dark surface (Sidebar, navigation) */
+  --bg-tertiary: #222222;       /* Cards requested: #222222 */
+  --bg-elevated: #282828;       /* Elevated surfaces, dropdowns, card hover */
 
   /* Borders */
-  --border-subtle: #2A2A3A;
-  --border-medium: #3A3A50;
+  --border-subtle: #2C2C2C;     /* Subtle border matching #222222 cards */
+  --border-medium: #3E3E3E;     /* Medium interactive border */
 
   /* Text */
-  --text-primary: #F0F0F5;
-  --text-secondary: #8888A0;
-  --text-tertiary: #55556A;
-  --text-inverse: #0A0A0F;
+  --text-primary: #FAFAF9;      /* Text requested: #FAFAF9 */
+  --text-secondary: #A8A29E;    /* Warm stone gray */
+  --text-tertiary: #71717A;     /* Muted metadata (Zinc 500) */
+  --text-inverse: #171717;
 
-  /* Primary accent — Electric Indigo */
-  --accent-primary: #6C5CE7;
-  --accent-primary-hover: #7B6FF0;
-  --accent-glow: #A78BFA;
-  --accent-muted: #6C5CE720;
+  /* Primary accent — Warm Amber */
+  --accent-primary: #FBBF24;          /* Accent requested: #FBBF24 */
+  --accent-primary-hover: #F59E0B;    /* Amber 500 */
+  --accent-glow: #FCD34D;             /* Amber 300 */
+  --accent-muted: rgba(251, 191, 36, 0.12); /* Subtle badge / active nav background */
 
-  /* Secondary accent — Cyan */
-  --accent-secondary: #00D2FF;
-  --accent-secondary-muted: #00D2FF20;
+  /* Secondary warm accent */
+  --accent-secondary: #F59E0B;        /* Golden warm amber */
+  --accent-secondary-muted: rgba(245, 158, 11, 0.12);
 
   /* Node states */
-  --node-completed: #00C853;
-  --node-completed-glow: #00C85340;
-  --node-current: #6C5CE7;
-  --node-current-glow: #6C5CE740;
-  --node-available: #3A3A50;
-  --node-available-hover: #4A4A60;
-  --node-locked: #1E1E2A;
-  --node-locked-text: #44445A;
-  --node-milestone: #FFB800;
-  --node-milestone-glow: #FFB80040;
-  --node-final: #FF6B6B;
-  --node-final-glow: #FF6B6B40;
+  --node-completed: #10B981;          /* Emerald for completed topics */
+  --node-completed-glow: rgba(16, 185, 129, 0.25);
+  --node-current: #FBBF24;            /* Amber active node */
+  --node-current-glow: rgba(251, 191, 36, 0.45);
+  --node-available: #383838;
+  --node-available-hover: #484848;
+  --node-locked: #1E1E1E;
+  --node-locked-text: #52525B;
+  --node-milestone: #F59E0B;          /* Deep Amber milestone */
+  --node-milestone-glow: rgba(245, 158, 11, 0.35);
+  --node-final: #F97316;              /* Warm Orange-Amber capstone */
+  --node-final-glow: rgba(249, 115, 22, 0.35);
 
   /* Spacing base */
   --space-unit: 4px;
@@ -61,10 +61,10 @@
   --transition-slow: 400ms ease;
 
   /* Shadows */
-  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.3), 0 0 0 1px var(--border-subtle);
-  --shadow-elevated: 0 8px 32px rgba(0, 0, 0, 0.4), 0 0 0 1px var(--border-subtle);
-  --shadow-glow-primary: 0 0 24px var(--accent-muted);
-  --shadow-glow-node: 0 0 20px var(--node-current-glow);
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--border-subtle);
+  --shadow-elevated: 0 12px 36px rgba(0, 0, 0, 0.7), 0 0 0 1px var(--border-subtle);
+  --shadow-glow-primary: 0 0 24px rgba(251, 191, 36, 0.25);
+  --shadow-glow-node: 0 0 24px var(--node-current-glow);
 }
 
 /* Tailwind v4 theme extension */
@@ -188,14 +188,14 @@ body {
 }
 
 .text-gradient {
-  background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+  background: linear-gradient(135deg, #FDE68A 0%, #FBBF24 50%, #F59E0B 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 
 .glass-card {
-  background: rgba(18, 18, 26, 0.7);
+  background: rgba(34, 34, 34, 0.75);
   backdrop-filter: blur(12px);
   border: 1px solid var(--border-subtle);
 }

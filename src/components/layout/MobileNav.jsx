@@ -39,7 +39,7 @@ export default function MobileNav() {
                 className="flex flex-col items-center gap-0.5 -mt-5"
               >
                 <div className="w-12 h-12 rounded-full bg-[var(--accent-primary)] flex items-center justify-center shadow-[var(--shadow-glow-primary)]">
-                  <Icon className="w-6 h-6 text-white" />
+                  <Icon className="w-6 h-6 text-neutral-950" />
                 </div>
                 <span className="text-[10px] font-medium text-[var(--accent-primary)]">
                   {item.label}

@@ -10,8 +10,8 @@ import {
   BotMessageSquare,
   Settings,
   User,
-  Sparkles,
 } from "lucide-react";
+import Logo from "@/components/ui/Logo";
 import { useAuth } from "@/lib/supabase/auth-context";
 
 const navItems = [
@@ -42,15 +42,9 @@ export default function Sidebar() {
   return (
     <aside className="hidden lg:flex flex-col w-[260px] h-screen sticky top-0 bg-[var(--bg-secondary)] border-r border-[var(--border-subtle)]">
       {/* Logo */}
-      <Link href="/dashboard" className="flex items-center gap-2.5 px-6 py-5 border-b border-[var(--border-subtle)] hover:opacity-90 transition-opacity">
-        <div className="w-8 h-8 rounded-[var(--radius-md)] bg-[var(--accent-primary)] flex items-center justify-center shadow-[var(--shadow-glow-primary)]">
-          <Sparkles className="w-4.5 h-4.5 text-white" />
-        </div>
-        <span className="font-display text-lg font-semibold tracking-tight text-[var(--text-primary)]">
-          SkillPath
-          <span className="text-[var(--accent-primary)]"> AI</span>
-        </span>
-      </Link>
+      <div className="px-6 py-5 border-b border-[var(--border-subtle)]">
+        <Logo href="/dashboard" />
+      </div>
 
       {/* Main nav */}
       <nav className="flex-1 px-3 py-4 space-y-1">
@@ -65,10 +59,10 @@ export default function Sidebar() {
               key={item.href}
               href={item.href}
               className={cn(
-                "flex items-center gap-3 px-3 py-2.5 rounded-[var(--radius-md)] text-sm font-medium transition-all duration-200",
+                "flex items-center gap-3 px-3 py-2.5 rounded-[var(--radius-md)] text-sm transition-all duration-200",
                 isActive
-                  ? "bg-[var(--accent-muted)] text-[var(--accent-primary)] border border-[var(--accent-primary)]/20"
-                  : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)]"
+                  ? "bg-gradient-to-r from-[var(--accent-muted)] to-transparent text-[var(--accent-primary)] border-l-2 border-[var(--accent-primary)] rounded-l-none font-semibold"
+                  : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] font-medium"
               )}
             >
               <Icon className="w-[18px] h-[18px]" />
@@ -86,7 +80,7 @@ export default function Sidebar() {
             href="/dashboard/profile"
             className="flex items-center gap-3 p-2 rounded-[var(--radius-md)] bg-[var(--bg-tertiary)]/50 hover:bg-[var(--bg-tertiary)] border border-[var(--border-subtle)] transition-colors mb-2 group"
           >
-            <div className="w-8 h-8 rounded-full bg-[var(--accent-primary)] flex items-center justify-center text-xs font-bold text-white flex-shrink-0">
+            <div className="w-8 h-8 rounded-full bg-[var(--accent-primary)] flex items-center justify-center text-xs font-bold text-neutral-950 flex-shrink-0">
               {initial}
             </div>
             <div className="min-w-0 flex-1">

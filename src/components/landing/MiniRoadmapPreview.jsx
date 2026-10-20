@@ -67,7 +67,7 @@ export default function MiniRoadmapPreview() {
               </svg>
             )}
             {node.status === "current" && (
-              <div className="w-2.5 h-2.5 rounded-full bg-white animate-pulse" />
+              <div className="w-2.5 h-2.5 rounded-full bg-neutral-950 animate-pulse" />
             )}
             {node.status === "locked" && (
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--text-tertiary)" strokeWidth="2">

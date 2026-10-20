@@ -21,6 +21,11 @@ export const metadata = {
   description:
     "Turn any skill into a personalized learning journey powered by AI. SkillPath AI creates structured roadmaps tailored to your goals, level, and learning style.",
   keywords: ["learning", "roadmap", "AI", "skill development", "education"],
+  icons: {
+    icon: "/icon.svg",
+    shortcut: "/icon.svg",
+    apple: "/icon.svg",
+  },
 };
 
 export default function RootLayout({ children }) {

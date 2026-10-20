@@ -3,6 +3,7 @@
 import { motion } from "motion/react";
 import AuthCard from "@/components/auth/AuthCard";
 import MiniRoadmapPreview from "@/components/landing/MiniRoadmapPreview";
+import Logo from "@/components/ui/Logo";
 
 export default function LandingPage() {
   return (
@@ -24,6 +25,11 @@ export default function LandingPage() {
           transition={{ duration: 0.7, ease: "easeOut" }}
           className="relative z-10 max-w-xl"
         >
+          {/* Brand Logo */}
+          <div className="mb-8">
+            <Logo href="/" size={38} textClassName="text-xl" />
+          </div>
+
           {/* Badge */}
           <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[var(--accent-muted)] border border-[var(--accent-primary)]/20 mb-8">
             <div className="w-1.5 h-1.5 rounded-full bg-[var(--accent-primary)] animate-pulse" />

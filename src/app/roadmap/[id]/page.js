@@ -64,7 +64,7 @@ export default function RoadmapPage() {
           <div className="flex flex-wrap items-center gap-6 mb-6">
             <div className="flex items-center gap-4">
               <div>
-                <span className="font-display text-3xl font-bold text-[var(--text-primary)]">
+                <span className="font-display text-3xl font-bold text-[var(--accent-primary)]">
                   {progress}%
                 </span>
                 <span className="text-sm text-[var(--text-tertiary)] ml-1">
