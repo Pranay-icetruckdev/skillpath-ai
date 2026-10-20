@@ -1,11 +1,25 @@
 "use client";
 
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import AuthCard from "@/components/auth/AuthCard";
 import MiniRoadmapPreview from "@/components/landing/MiniRoadmapPreview";
 import Logo from "@/components/ui/Logo";
 
 export default function LandingPage() {
+  const router = useRouter();
+
+  // If redirected to root with ?code= from Supabase Site URL fallback, forward to callback
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      const code = params.get("code");
+      if (code) {
+        router.replace(`/auth/callback?code=${encodeURIComponent(code)}&next=/dashboard`);
+      }
+    }
+  }, [router]);
   return (
     <div className="min-h-screen flex flex-col lg:flex-row bg-[var(--bg-primary)]">
       {/* Left — Hero Section */}

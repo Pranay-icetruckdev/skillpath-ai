@@ -154,11 +154,13 @@ export function AuthProvider({ children }) {
     if (!supabase) throw new Error("Supabase is not configured.");
 
     const cleanUsername = username?.trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
+    const origin = typeof window !== "undefined" ? window.location.origin : "";
 
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
       options: {
+        emailRedirectTo: `${origin}/auth/callback?next=/dashboard`,
         data: {
           username: cleanUsername,
           full_name: fullName?.trim() || cleanUsername,

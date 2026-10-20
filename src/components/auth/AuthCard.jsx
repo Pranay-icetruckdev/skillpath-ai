@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Loader2, AlertCircle, CheckCircle2, User, Mail, Lock } from "lucide-react";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
-import Logo from "@/components/ui/Logo";
+import Logo, { LogoIcon } from "@/components/ui/Logo";
 import { useAuth } from "@/lib/supabase/auth-context";
 
 export default function AuthCard() {
@@ -114,8 +114,8 @@ export default function AuthCard() {
   if (user) {
     return (
       <div className="w-full max-w-[420px] mx-auto text-center p-8 rounded-[var(--radius-xl)] bg-[var(--bg-secondary)] border border-[var(--border-subtle)] shadow-[var(--shadow-elevated)]">
-        <div className="w-12 h-12 mx-auto rounded-full bg-[var(--accent-muted)] flex items-center justify-center mb-4">
-          <Sparkles className="w-6 h-6 text-[var(--accent-primary)]" />
+        <div className="flex justify-center mb-4">
+          <LogoIcon size={48} />
         </div>
         <h2 className="font-display text-2xl font-bold text-[var(--text-primary)] mb-2">
           Already Signed In
@@ -266,7 +266,7 @@ export default function AuthCard() {
                     required
                     value={formData.username}
                     onChange={handleChange}
-                    placeholder="alex_dev"
+                    placeholder="Pranay_Dara"
                     className="w-full pl-8 pr-4 py-2 rounded-[var(--radius-md)] bg-[var(--bg-tertiary)] border border-[var(--border-subtle)] text-[var(--text-primary)] text-sm placeholder:text-[var(--text-tertiary)] focus:outline-none focus:border-[var(--accent-primary)] focus:ring-1 focus:ring-[var(--accent-primary)] transition-all"
                   />
                 </div>
@@ -281,7 +281,7 @@ export default function AuthCard() {
                   type="text"
                   value={formData.fullName}
                   onChange={handleChange}
-                  placeholder="Alex Rivers"
+                  placeholder="Pranay Dara"
                   className="w-full px-3.5 py-2 rounded-[var(--radius-md)] bg-[var(--bg-tertiary)] border border-[var(--border-subtle)] text-[var(--text-primary)] text-sm placeholder:text-[var(--text-tertiary)] focus:outline-none focus:border-[var(--accent-primary)] focus:ring-1 focus:ring-[var(--accent-primary)] transition-all"
                 />
               </div>
