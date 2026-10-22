@@ -227,9 +227,9 @@ Return strictly a valid JSON object matching the requested schema.`;
         },
       });
     } catch (modelError) {
-      console.warn("gemini-3.8-flash attempt failed, trying gemini-3.7-flash:", modelError);
+      console.warn("gemini-3.8-flash attempt failed, trying gemini-3.6-flash:", modelError);
       response = await ai.models.generateContent({
-        model: "gemini-3.7-flash",
+        model: "gemini-3.6-flash",
         contents: prompt,
         config: {
           responseMimeType: "application/json",
