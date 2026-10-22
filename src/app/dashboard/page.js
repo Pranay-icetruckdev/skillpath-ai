@@ -15,7 +15,7 @@ import { useRoadmaps } from "@/lib/supabase/roadmap-context";
 export default function DashboardPage() {
   const greeting = getGreeting();
   const { user, profile } = useAuth();
-  const { roadmaps, latestRoadmap, recentRoadmaps, loading } = useRoadmaps();
+  const { roadmaps, latestRoadmap, recentRoadmaps, loading, stats } = useRoadmaps();
 
   // User display name
   const displayName =
@@ -26,12 +26,27 @@ export default function DashboardPage() {
     user?.email?.split("@")[0] ||
     "Learner";
 
-  // Dynamic user stats from profile
+  // Dynamic live user stats aggregated from roadmaps and profile
+  const topicsCompleted = Math.max(
+    stats?.topicsCompleted ?? 0,
+    profile?.topics_completed ?? 0
+  );
+  const learningTimeMinutes = Math.max(
+    stats?.learningTimeMinutes ?? 0,
+    profile?.learning_time_minutes ?? 0,
+    topicsCompleted * 45
+  );
+  const milestonesReached = Math.max(
+    stats?.milestonesReached ?? 0,
+    Math.floor(topicsCompleted / 4)
+  );
+  const streak = Math.max(profile?.streak ?? 1, topicsCompleted > 0 ? 1 : 0);
+
   const userStats = {
-    streak: profile?.streak ?? 1,
-    topicsCompleted: profile?.topics_completed ?? 0,
-    learningTimeMinutes: profile?.learning_time_minutes ?? 120,
-    milestonesReached: Math.floor((profile?.topics_completed ?? 0) / 5),
+    streak,
+    topicsCompleted,
+    learningTimeMinutes,
+    milestonesReached,
   };
 
   return (

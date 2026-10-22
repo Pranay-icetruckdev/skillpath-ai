@@ -4,29 +4,34 @@ import { motion } from "motion/react";
 import { Flame, BookCheck, Clock, Trophy } from "lucide-react";
 import { formatTime } from "@/lib/utils";
 
-export default function StatsBar({ user }) {
+export default function StatsBar({ user = {} }) {
+  const streak = user?.streak ?? 1;
+  const topicsCompleted = user?.topicsCompleted ?? 0;
+  const learningTimeMinutes = user?.learningTimeMinutes ?? 0;
+  const milestonesReached = user?.milestonesReached ?? 0;
+
   const stats = [
     {
       label: "Current Streak",
-      value: `${user.streak} days`,
+      value: `${streak} ${streak === 1 ? "day" : "days"}`,
       icon: Flame,
       color: "var(--node-final)",
     },
     {
       label: "Topics Completed",
-      value: user.topicsCompleted,
+      value: topicsCompleted,
       icon: BookCheck,
       color: "var(--node-completed)",
     },
     {
       label: "Learning Time",
-      value: formatTime(user.learningTimeMinutes),
+      value: formatTime(learningTimeMinutes),
       icon: Clock,
       color: "var(--accent-secondary)",
     },
     {
       label: "Milestones",
-      value: user.milestonesReached,
+      value: milestonesReached,
       icon: Trophy,
       color: "var(--node-milestone)",
     },

@@ -13,8 +13,18 @@ export default function ContinueLearning({ roadmap }) {
   const nodes = Array.isArray(roadmap.nodes) ? roadmap.nodes : [];
   const stages = Array.isArray(roadmap.stages) ? roadmap.stages : [];
 
-  const progress = calcProgress(roadmap.completedCount || 0, roadmap.totalCount || nodes.length);
-  const currentNode = nodes.find((n) => n.status === "current") || nodes[0];
+  const completedCount =
+    nodes.length > 0
+      ? nodes.filter((n) => n.status === "completed").length
+      : roadmap.completedCount || 0;
+  const totalCount =
+    roadmap.totalCount || (nodes.length > 0 ? nodes.length : 1);
+  const progress = calcProgress(completedCount, totalCount);
+
+  const currentNode =
+    nodes.find((n) => n.status === "current") ||
+    nodes.find((n) => n.status !== "completed") ||
+    nodes[0];
   const currentStage = stages.find(
     (s) => s.id === currentNode?.stageId
   );

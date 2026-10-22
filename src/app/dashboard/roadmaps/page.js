@@ -13,18 +13,27 @@ import {
   ArrowRight,
   Sparkles,
   Layers,
+  Globe,
+  Lock,
+  Star,
 } from "lucide-react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import ProgressBar from "@/components/ui/ProgressBar";
 import Button from "@/components/ui/Button";
+import ConfirmModal from "@/components/ui/ConfirmModal";
 import { useRoadmaps } from "@/lib/supabase/roadmap-context";
 import { calcProgress } from "@/lib/utils";
 
 export default function MyRoadmapsPage() {
-  const { roadmaps, loading, deleteRoadmap } = useRoadmaps();
+  const { roadmaps, loading, deleteRoadmap, toggleRoadmapVisibility } =
+    useRoadmaps();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedLevel, setSelectedLevel] = useState("all");
   const [deletingId, setDeletingId] = useState(null);
+  const [confirmModalData, setConfirmModalData] = useState({
+    isOpen: false,
+    roadmap: null,
+  });
 
   const filteredRoadmaps = useMemo(() => {
     return roadmaps.filter((roadmap) => {
@@ -52,6 +61,33 @@ export default function MyRoadmapsPage() {
       } finally {
         setDeletingId(null);
       }
+    }
+  };
+
+  const handleToggleVisibility = (roadmap, e) => {
+    e?.preventDefault();
+    e?.stopPropagation();
+    const isCurrentlyPublic = roadmap.isPublic !== false;
+    if (isCurrentlyPublic) {
+      // Trigger double-confirmation modal warning about future rewards
+      setConfirmModalData({
+        isOpen: true,
+        roadmap,
+      });
+    } else {
+      // Directly share on explore
+      toggleRoadmapVisibility(roadmap.id, true);
+    }
+  };
+
+  const handleConfirmMakePrivate = async () => {
+    if (!confirmModalData.roadmap) return;
+    try {
+      await toggleRoadmapVisibility(confirmModalData.roadmap.id, false);
+    } catch (err) {
+      alert("Failed to update visibility: " + err.message);
+    } finally {
+      setConfirmModalData({ isOpen: false, roadmap: null });
     }
   };
 
@@ -86,12 +122,20 @@ export default function MyRoadmapsPage() {
               Explore, manage, and track all your custom learning paths
             </p>
           </div>
-          <Link href="/dashboard/create">
-            <Button size="lg">
-              <Plus className="w-4 h-4" />
-              Create New Roadmap
-            </Button>
-          </Link>
+          <div className="flex items-center gap-2.5">
+            <Link href="/dashboard/explore">
+              <Button variant="secondary" size="lg">
+                <Globe className="w-4 h-4 mr-1 text-[var(--accent-primary)]" />
+                Explore Community
+              </Button>
+            </Link>
+            <Link href="/dashboard/create">
+              <Button size="lg">
+                <Plus className="w-4 h-4" />
+                Create New
+              </Button>
+            </Link>
+          </div>
         </div>
 
         {/* Filter & Search Bar */}
@@ -128,10 +172,14 @@ export default function MyRoadmapsPage() {
         {filteredRoadmaps.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-5">
             {filteredRoadmaps.map((roadmap, index) => {
-              const progress = calcProgress(
-                roadmap.completedCount || 0,
-                roadmap.totalCount || (roadmap.nodes ? roadmap.nodes.length : 1)
-              );
+              const nodes = Array.isArray(roadmap.nodes) ? roadmap.nodes : [];
+              const completedCount =
+                nodes.length > 0
+                  ? nodes.filter((n) => n.status === "completed").length
+                  : roadmap.completedCount || 0;
+              const totalCount =
+                roadmap.totalCount || (nodes.length > 0 ? nodes.length : 1);
+              const progress = calcProgress(completedCount, totalCount);
               const accent = accentColors[index % accentColors.length];
               const isDeleting = deletingId === roadmap.id;
 
@@ -149,10 +197,43 @@ export default function MyRoadmapsPage() {
 
                     <div className="p-5">
                       <div className="flex items-start justify-between gap-3 mb-2">
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-1.5">
                           <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[var(--bg-tertiary)] text-[var(--text-secondary)] border border-[var(--border-subtle)]">
                             {roadmap.level || "Beginner"}
                           </span>
+
+                          {/* Explore Visibility & Star Counter */}
+                          <button
+                            type="button"
+                            onClick={(e) => handleToggleVisibility(roadmap, e)}
+                            title={
+                              roadmap.isPublic !== false
+                                ? "Public on Explore — Click to unshare / make private"
+                                : "Private — Click to share on Explore page"
+                            }
+                            className={`inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full transition-all cursor-pointer ${
+                              roadmap.isPublic !== false
+                                ? "bg-amber-500/10 text-amber-400 border border-amber-500/30 hover:bg-amber-500/20"
+                                : "bg-[var(--bg-tertiary)] text-[var(--text-tertiary)] border border-[var(--border-subtle)] hover:text-[var(--text-secondary)]"
+                            }`}
+                          >
+                            {roadmap.isPublic !== false ? (
+                              <>
+                                <Globe className="w-2.5 h-2.5 text-amber-400" />
+                                <span>Public</span>
+                                <span className="inline-flex items-center gap-0.5 ml-1 text-amber-300 font-bold">
+                                  <Star className="w-2.5 h-2.5 fill-amber-400 text-amber-400" />
+                                  {roadmap.starsCount || 0}
+                                </span>
+                              </>
+                            ) : (
+                              <>
+                                <Lock className="w-2.5 h-2.5" />
+                                <span>Private</span>
+                              </>
+                            )}
+                          </button>
+
                           {index === 0 && (
                             <span className="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[var(--accent-muted)] text-[var(--accent-primary)] border border-[var(--accent-primary)]/20">
                               Latest
@@ -192,8 +273,7 @@ export default function MyRoadmapsPage() {
                         </span>
                         <span className="text-xs text-[var(--text-tertiary)] flex items-center gap-1">
                           <BookOpen className="w-3.5 h-3.5" />
-                          {roadmap.completedCount || 0} /{" "}
-                          {roadmap.totalCount || (roadmap.nodes ? roadmap.nodes.length : 0)} topics
+                          {completedCount} / {totalCount} topics
                         </span>
                       </div>
                       <ProgressBar value={progress} size="sm" />
@@ -255,6 +335,20 @@ export default function MyRoadmapsPage() {
             )}
           </div>
         )}
+
+        {/* Double-confirmation modal before making a roadmap private */}
+        <ConfirmModal
+          isOpen={confirmModalData.isOpen}
+          onClose={() => setConfirmModalData({ isOpen: false, roadmap: null })}
+          onConfirm={handleConfirmMakePrivate}
+          roadmapTitle={confirmModalData.roadmap?.title}
+          starsCount={confirmModalData.roadmap?.starsCount || 0}
+          title="Remove from Explore Page?"
+          description="Are you sure you want to unshare this roadmap from the community Explore page? Other learners won't be able to discover or clone your roadmap."
+          rewardNotice="In future updates, creators whose roadmaps earn stars will be rewarded with exclusive perks, verified creator badges, and platform recognition! Keeping it public helps more learners."
+          confirmText="Yes, Make Private"
+          cancelText="Keep Public & Earn Stars"
+        />
       </div>
     </DashboardLayout>
   );

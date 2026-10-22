@@ -7,7 +7,14 @@ import ProgressBar from "@/components/ui/ProgressBar";
 import { calcProgress } from "@/lib/utils";
 
 export default function RoadmapCard({ roadmap, index = 0 }) {
-  const progress = calcProgress(roadmap.completedCount, roadmap.totalCount);
+  const nodes = Array.isArray(roadmap.nodes) ? roadmap.nodes : [];
+  const completedCount =
+    nodes.length > 0
+      ? nodes.filter((n) => n.status === "completed").length
+      : roadmap.completedCount || 0;
+  const totalCount =
+    roadmap.totalCount || (nodes.length > 0 ? nodes.length : 1);
+  const progress = calcProgress(completedCount, totalCount);
 
   const accentColors = [
     "var(--accent-primary)",
@@ -43,7 +50,7 @@ export default function RoadmapCard({ roadmap, index = 0 }) {
                 {progress}%
               </span>
               <span className="text-xs text-[var(--text-tertiary)]">
-                {roadmap.completedCount} / {roadmap.totalCount} topics
+                {completedCount} / {totalCount} topics
               </span>
             </div>
             <ProgressBar value={progress} size="sm" />

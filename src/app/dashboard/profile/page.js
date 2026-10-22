@@ -26,7 +26,7 @@ import { useRoadmaps } from "@/lib/supabase/roadmap-context";
 
 export default function ProfilePage() {
   const { user, profile, updateProfile } = useAuth();
-  const { roadmaps } = useRoadmaps();
+  const { roadmaps, stats } = useRoadmaps();
 
   const [formData, setFormData] = useState({
     username: "",
@@ -219,7 +219,8 @@ export default function ProfilePage() {
                 <div className="flex items-center gap-1.5 text-xs text-[var(--text-secondary)]">
                   <Flame className="w-4 h-4 text-orange-400" />
                   <span className="font-semibold text-[var(--text-primary)]">
-                    {profile?.streak ?? 1} Day
+                    {profile?.streak ?? 1}{" "}
+                    {(profile?.streak ?? 1) === 1 ? "Day" : "Days"}
                   </span>{" "}
                   Streak
                 </div>
@@ -229,13 +230,16 @@ export default function ProfilePage() {
                   <span className="font-semibold text-[var(--text-primary)]">
                     {roadmaps.length}
                   </span>{" "}
-                  Roadmaps
+                  {roadmaps.length === 1 ? "Roadmap" : "Roadmaps"}
                 </div>
                 <div className="w-px h-4 bg-[var(--border-subtle)]" />
                 <div className="flex items-center gap-1.5 text-xs text-[var(--text-secondary)]">
                   <Sparkles className="w-4 h-4 text-[var(--accent-secondary)]" />
                   <span className="font-semibold text-[var(--text-primary)]">
-                    {profile?.topics_completed ?? 0}
+                    {Math.max(
+                      stats?.topicsCompleted ?? 0,
+                      profile?.topics_completed ?? 0
+                    )}
                   </span>{" "}
                   Topics Completed
                 </div>
