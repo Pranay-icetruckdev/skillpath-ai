@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, AnimatePresence } from "motion/react";
-import { AlertTriangle, Sparkles, X, ShieldAlert } from "lucide-react";
+import { AlertTriangle, Sparkles, X, ShieldAlert, Star } from "lucide-react";
 import Button from "./Button";
 
 export default function ConfirmModal({
@@ -81,7 +81,7 @@ export default function ConfirmModal({
             <div className="p-3.5 rounded-[var(--radius-md)] bg-[var(--accent-muted)]/60 border border-[var(--accent-primary)]/20 mb-6">
               {starsCount > 0 && (
                 <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--accent-primary)] mb-1.5">
-                  <span className="text-base">⭐</span>
+                  <Star className="w-4 h-4 fill-amber-400 text-amber-400 flex-shrink-0" />
                   <span>Currently has {starsCount} community {starsCount === 1 ? "star" : "stars"}!</span>
                 </div>
               )}

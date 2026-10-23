@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from "react";
 import RoadmapNode from "./RoadmapNode";
 import StageHeader from "./StageHeader";
 import NodeDetailPanel from "./NodeDetailPanel";
+import { Trophy } from "lucide-react";
 import { useRoadmaps } from "@/lib/supabase/roadmap-context";
 
 export default function RoadmapPath({ roadmap }) {
@@ -163,13 +164,13 @@ export default function RoadmapPath({ roadmap }) {
         {/* Completion badge at the bottom */}
         <div className="flex justify-center pt-6 pb-10">
           <div
-            className="flex items-center gap-2 px-5 py-2.5 rounded-full border"
+            className="flex items-center gap-2 px-5 py-2.5 rounded-full border shadow-sm"
             style={{
               background: "var(--bg-secondary)",
               borderColor: "var(--border-subtle)",
             }}
           >
-            <span className="text-lg">🏆</span>
+            <Trophy className="w-5 h-5 text-amber-400" />
             <span className="text-sm font-semibold text-[var(--text-secondary)]">
               Skill Mastery
             </span>

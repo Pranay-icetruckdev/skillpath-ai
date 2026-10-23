@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
-import { Check, Lock, Diamond, Star } from "lucide-react";
+import { Check, Lock, Diamond, Star, Trophy, Sparkles } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export default function RoadmapNode({ node, index, onClick, position = "left" }) {
@@ -164,18 +164,29 @@ export default function RoadmapNode({ node, index, onClick, position = "left" })
           </motion.span>
         )}
         {node.status === "completed" && (
-          <span className="text-[10px] text-[var(--text-tertiary)] mt-0.5">
-            ✓ Completed
+          <span className="inline-flex items-center gap-1 text-[10px] text-emerald-400 mt-0.5">
+            <Check className="w-3 h-3" />
+            Completed
           </span>
         )}
         {(isMilestone || isFinal) && node.status !== "locked" && (
           <span
-            className="text-[10px] font-semibold mt-0.5 uppercase tracking-wider"
+            className="text-[10px] font-semibold mt-0.5 uppercase tracking-wider inline-flex items-center gap-1"
             style={{
               color: isFinal ? "var(--node-final)" : "var(--node-milestone)",
             }}
           >
-            {isFinal ? "★ Final Project" : "◆ Milestone"}
+            {isFinal ? (
+              <>
+                <Trophy className="w-3 h-3" />
+                Final Project
+              </>
+            ) : (
+              <>
+                <Sparkles className="w-3 h-3" />
+                Milestone
+              </>
+            )}
           </span>
         )}
       </div>

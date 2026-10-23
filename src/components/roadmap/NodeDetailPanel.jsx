@@ -19,6 +19,7 @@ import {
   Lightbulb,
   Dumbbell,
   Target,
+  Trophy,
 } from "lucide-react";
 import Button from "@/components/ui/Button";
 import { formatTime } from "@/lib/utils";
@@ -101,17 +102,27 @@ export default function NodeDetailPanel({ node, stage, onClose, onMarkComplete }
 
                 <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-[var(--radius-sm)] bg-[var(--bg-tertiary)] border border-[var(--border-subtle)] capitalize">
                   {node.type === "final" ? (
-                    <span className="text-orange-400 font-semibold">★ Capstone Project</span>
+                    <span className="text-orange-400 font-semibold inline-flex items-center gap-1">
+                      <Trophy className="w-3.5 h-3.5" />
+                      Capstone Project
+                    </span>
                   ) : node.type === "milestone" ? (
-                    <span className="text-amber-400 font-semibold">◆ Stage Milestone</span>
+                    <span className="text-amber-400 font-semibold inline-flex items-center gap-1">
+                      <Sparkles className="w-3.5 h-3.5" />
+                      Stage Milestone
+                    </span>
                   ) : (
-                    <span>● Core Lesson</span>
+                    <span className="inline-flex items-center gap-1">
+                      <BookOpen className="w-3.5 h-3.5 text-[var(--accent-primary)]" />
+                      Core Lesson
+                    </span>
                   )}
                 </div>
 
                 {isCompleted && (
-                  <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">
-                    ✓ Completed
+                  <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 inline-flex items-center gap-1">
+                    <Check className="w-3 h-3" />
+                    Completed
                   </span>
                 )}
                 {node.status === "current" && (

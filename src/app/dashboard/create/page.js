@@ -12,12 +12,33 @@ import {
   FolderOpen,
   Shuffle,
   Sparkles,
+  Sprout,
+  TreeDeciduous,
 } from "lucide-react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import StepIndicator from "@/components/create/StepIndicator";
 import GeneratingAnimation from "@/components/create/GeneratingAnimation";
 import Button from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
+
+// Modern custom Seed Icon matching Lucide stroke and viewBox conventions
+function SeedIcon({ className = "w-6 h-6", ...props }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      {...props}
+    >
+      <path d="M12 22C16.9706 22 21 17.9706 21 13C21 8.02944 14 2 12 2C10 2 3 8.02944 3 13C3 17.9706 7.02944 22 12 22Z" />
+      <path d="M12 7V14C12 16 10.5 17.5 8.5 17.5" />
+    </svg>
+  );
+}
 
 const TOTAL_STEPS = 5;
 
@@ -35,19 +56,22 @@ const levels = [
     id: "beginner",
     label: "Beginner",
     desc: "I've never done this before",
-    emoji: "🌱",
+    icon: SeedIcon,
+    stageText: "Seed Stage",
   },
   {
     id: "intermediate",
     label: "Intermediate",
     desc: "I know the fundamentals",
-    emoji: "🌿",
+    icon: Sprout,
+    stageText: "Plant Stage",
   },
   {
     id: "advanced",
     label: "Advanced",
     desc: "I already have experience",
-    emoji: "🌳",
+    icon: TreeDeciduous,
+    stageText: "Tree Stage",
   },
 ];
 
@@ -194,31 +218,57 @@ export default function CreateRoadmapPage() {
                   </p>
                 </div>
 
-                <div className="grid gap-3">
-                  {levels.map((level) => (
-                    <button
-                      key={level.id}
-                      onClick={() =>
-                        setFormData({ ...formData, level: level.id })
-                      }
-                      className={cn(
-                        "flex items-center gap-4 p-5 rounded-[var(--radius-lg)] border text-left transition-all cursor-pointer",
-                        formData.level === level.id
-                          ? "bg-[var(--accent-muted)] border-[var(--accent-primary)] shadow-[var(--shadow-glow-primary)]"
-                          : "bg-[var(--bg-secondary)] border-[var(--border-subtle)] hover:border-[var(--border-medium)]"
-                      )}
-                    >
-                      <span className="text-2xl">{level.emoji}</span>
-                      <div>
-                        <div className="font-semibold text-[var(--text-primary)]">
-                          {level.label}
+                <div className="grid gap-3.5">
+                  {levels.map((level) => {
+                    const Icon = level.icon;
+                    const isSelected = formData.level === level.id;
+                    return (
+                      <button
+                        key={level.id}
+                        type="button"
+                        onClick={() =>
+                          setFormData({ ...formData, level: level.id })
+                        }
+                        className={cn(
+                          "group flex items-center gap-4 p-4 sm:p-5 rounded-[var(--radius-lg)] border text-left transition-all cursor-pointer relative overflow-hidden",
+                          isSelected
+                            ? "bg-[var(--accent-muted)] border-[var(--accent-primary)] shadow-[var(--shadow-glow-primary)]"
+                            : "bg-[var(--bg-secondary)] border-[var(--border-subtle)] hover:border-[var(--border-medium)] hover:bg-[var(--bg-elevated)]"
+                        )}
+                      >
+                        <div
+                          className={cn(
+                            "w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 transition-all duration-200",
+                            isSelected
+                              ? "bg-[var(--accent-primary)] text-neutral-950 shadow-md scale-105"
+                              : "bg-[var(--bg-tertiary)] text-[var(--accent-primary)] border border-[var(--border-subtle)] group-hover:border-[var(--accent-primary)]/40 group-hover:bg-[var(--accent-muted)]/50"
+                          )}
+                        >
+                          <Icon className="w-6 h-6 stroke-[2.2]" />
                         </div>
-                        <div className="text-sm text-[var(--text-secondary)]">
-                          {level.desc}
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="font-semibold text-base text-[var(--text-primary)]">
+                              {level.label}
+                            </span>
+                            <span
+                              className={cn(
+                                "text-[10px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-full transition-colors",
+                                isSelected
+                                  ? "bg-neutral-900/60 text-[var(--accent-primary)] border border-[var(--accent-primary)]/40"
+                                  : "bg-[var(--bg-tertiary)] text-[var(--text-tertiary)] border border-[var(--border-subtle)]"
+                              )}
+                            >
+                              {level.stageText}
+                            </span>
+                          </div>
+                          <div className="text-sm text-[var(--text-secondary)] mt-0.5">
+                            {level.desc}
+                          </div>
                         </div>
-                      </div>
-                    </button>
-                  ))}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             )}

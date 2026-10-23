@@ -130,7 +130,7 @@ export default function ExplorePage() {
 
       setToastMessage({
         title: `Added "${roadmap.title}" to My Roadmaps!`,
-        detail: "⭐ Awarded 1 community star to the creator.",
+        detail: "Awarded 1 community star to the creator.",
       });
 
       setTimeout(() => {
@@ -169,8 +169,8 @@ export default function ExplorePage() {
               exit={{ opacity: 0, y: -20, scale: 0.95 }}
               className="fixed top-6 right-6 z-50 p-4 rounded-[var(--radius-lg)] bg-[var(--bg-secondary)] border border-[var(--accent-primary)] shadow-[var(--shadow-elevated)] flex items-start gap-3 max-w-sm"
             >
-              <div className="w-8 h-8 rounded-full bg-[var(--accent-primary)] text-neutral-950 flex items-center justify-center font-bold flex-shrink-0">
-                ⭐
+              <div className="w-8 h-8 rounded-full bg-[var(--accent-primary)] text-neutral-950 flex items-center justify-center flex-shrink-0 shadow-sm">
+                <Star className="w-4 h-4 fill-neutral-950 text-neutral-950" />
               </div>
               <div>
                 <p className="text-sm font-bold text-[var(--text-primary)]">
@@ -317,9 +317,9 @@ export default function ExplorePage() {
               onChange={(e) => setSortBy(e.target.value)}
               className="px-3 py-1.5 bg-[var(--bg-tertiary)] border border-[var(--border-subtle)] rounded-[var(--radius-md)] text-xs font-semibold text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-primary)] cursor-pointer"
             >
-              <option value="popular">⭐ Most Popular</option>
-              <option value="newest">🕒 Newest First</option>
-              <option value="topics">📚 Most Topics</option>
+              <option value="popular">Most Popular</option>
+              <option value="newest">Newest First</option>
+              <option value="topics">Most Topics</option>
             </select>
           </div>
         </div>
