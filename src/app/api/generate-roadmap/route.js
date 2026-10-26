@@ -1,10 +1,53 @@
 import { NextResponse } from "next/server";
 import { GoogleGenAI } from "@google/genai";
 
+// === BACKUP MODEL: Groq LPU (openai/gpt-oss-120b) ===
+async function callGroqBackup(prompt, groqApiKey) {
+  const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${groqApiKey}`,
+    },
+    body: JSON.stringify({
+      model: "openai/gpt-oss-120b",
+      messages: [
+        {
+          role: "system",
+          content:
+            "You are the master curriculum architect for SkillPath AI. You MUST output strictly a valid JSON object matching the requested schema with NO markdown fences, NO commentary, and NO preamble.",
+        },
+        {
+          role: "user",
+          content: prompt,
+        },
+      ],
+      response_format: { type: "json_object" },
+      temperature: 0.7,
+      max_tokens: 8192,
+    }),
+  });
+
+  if (!response.ok) {
+    const errorBody = await response.text();
+    throw new Error(`Groq API returned ${response.status}: ${errorBody}`);
+  }
+
+  const data = await response.json();
+  const rawText = data.choices?.[0]?.message?.content || "";
+  const cleaned = rawText
+    .replace(/^```json\s*/i, "")
+    .replace(/^```\s*/i, "")
+    .replace(/\s*```$/i, "")
+    .trim();
+
+  return JSON.parse(cleaned);
+}
+
 export async function POST(request) {
   try {
     const body = await request.json();
-    const { formData, profile, userApiKey } = body;
+    const { formData, profile, userApiKey, userGroqApiKey } = body;
 
     if (!formData || !formData.skill) {
       return NextResponse.json(
@@ -17,6 +60,10 @@ export async function POST(request) {
       userApiKey ||
       process.env.GEMINI_API_KEY ||
       process.env.GOOGLE_API_KEY;
+
+    const groqKey =
+      userGroqApiKey ||
+      process.env.GROQ_API_KEY;
 
     // === PRIMARY CONTEXT (from creation steps) ===
     const skill = formData.skill.trim();
@@ -38,7 +85,7 @@ export async function POST(request) {
       : [];
     const generalGoals = profile?.learning_goals || "";
 
-    if (!apiKey) {
+    if (!apiKey && !groqKey) {
       const fallbackRoadmap = generateFallbackRoadmap({
         skill,
         level,
@@ -56,10 +103,9 @@ export async function POST(request) {
       return NextResponse.json({
         success: true,
         roadmap: fallbackRoadmap,
+        generatedBy: "deterministic-fallback",
       });
     }
-
-    const ai = new GoogleGenAI({ apiKey });
 
     const prompt = `You are the master curriculum architect for "SkillPath AI", an adaptive learning engine that turns any skill (physical, digital, creative, or academic) into structured, progressive video-game-like levels.
 
@@ -215,39 +261,81 @@ Return strictly a valid JSON object matching the requested schema.`;
       ],
     };
 
-    let response;
-    try {
-      response = await ai.models.generateContent({
-        model: "gemini-3.8-flash",
-        contents: prompt,
-        config: {
-          responseMimeType: "application/json",
-          responseSchema: schema,
-          temperature: 0.7,
-        },
-      });
-    } catch (modelError) {
-      console.warn("gemini-3.8-flash attempt failed, trying gemini-3.6-flash:", modelError);
-      response = await ai.models.generateContent({
-        model: "gemini-3.6-flash",
-        contents: prompt,
-        config: {
-          responseMimeType: "application/json",
-          responseSchema: schema,
-          temperature: 0.7,
-        },
-      });
+    let roadmap = null;
+    let modelUsed = null;
+
+    // 1. Primary Attempt: Google Gemini
+    if (apiKey) {
+      try {
+        const ai = new GoogleGenAI({ apiKey });
+        let response;
+        try {
+          response = await ai.models.generateContent({
+            model: "gemini-2.5-flash",
+            contents: prompt,
+            config: {
+              responseMimeType: "application/json",
+              responseSchema: schema,
+              temperature: 0.7,
+            },
+          });
+          modelUsed = "gemini-2.5-flash";
+        } catch (firstErr) {
+          console.warn("Primary gemini-2.5-flash failed, trying gemini-1.5-flash:", firstErr?.message);
+          response = await ai.models.generateContent({
+            model: "gemini-1.5-flash",
+            contents: prompt,
+            config: {
+              responseMimeType: "application/json",
+              responseSchema: schema,
+              temperature: 0.7,
+            },
+          });
+          modelUsed = "gemini-1.5-flash";
+        }
+
+        const rawText = (response.text || "")
+          .replace(/^```json\s*/i, "")
+          .replace(/^```\s*/i, "")
+          .replace(/\s*```$/i, "")
+          .trim();
+
+        roadmap = JSON.parse(rawText);
+      } catch (geminiError) {
+        console.warn("Google Gemini generation failed. Activating Groq backup...", geminiError?.message);
+      }
     }
 
-    let rawText = response.text || "";
-    // Clean markdown code blocks if returned
-    rawText = rawText
-      .replace(/^```json\s*/i, "")
-      .replace(/^```\s*/i, "")
-      .replace(/\s*```$/i, "")
-      .trim();
+    // 2. Secondary Attempt: Groq Backup (openai/gpt-oss-120b)
+    if ((!roadmap || !roadmap.nodes || roadmap.nodes.length === 0) && groqKey) {
+      try {
+        console.log("Generating curriculum using Groq backup model (openai/gpt-oss-120b)...");
+        roadmap = await callGroqBackup(prompt, groqKey);
+        modelUsed = "groq:openai/gpt-oss-120b";
+        console.log("Successfully generated roadmap using Groq openai/gpt-oss-120b!");
+      } catch (groqError) {
+        console.error("Groq backup model failed:", groqError?.message);
+      }
+    }
 
-    const roadmap = JSON.parse(rawText);
+    // 3. Final Safety Net: Offline Deterministic Generator
+    if (!roadmap || !roadmap.nodes || roadmap.nodes.length === 0) {
+      console.warn("Using offline deterministic fallback roadmap generator.");
+      roadmap = generateFallbackRoadmap({
+        skill,
+        level,
+        timeCommitment,
+        goal,
+        learningStyle: learningStyle || userStyle || "mixed",
+        profession,
+        studentStatus,
+        weeklyHours,
+        currentSkills,
+        areasOfInterest,
+        generalGoals,
+      });
+      modelUsed = "deterministic-fallback";
+    }
 
     // Initialize level progression statuses
     const nodes = (roadmap.nodes || []).map((node, index) => {
@@ -282,6 +370,7 @@ Return strictly a valid JSON object matching the requested schema.`;
       stages: roadmap.stages || [],
       nodes: nodes,
       levels: nodes, // provide both for clarity and compatibility
+      generatedBy: modelUsed,
     };
 
     return NextResponse.json({

@@ -131,7 +131,7 @@ export default function GeneratingAnimation({ formData }) {
 
             <div>
               <span className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-secondary)] mb-1 block">
-                Gemini AI Curriculum Engine
+                AI Curriculum Engine
               </span>
               <h2 className="font-display text-2xl font-bold text-[var(--text-primary)] mb-2">
                 Crafting Your {formData?.skill || "Skill"} Roadmap
