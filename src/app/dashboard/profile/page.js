@@ -7,7 +7,6 @@ import {
   Mail,
   Briefcase,
   GraduationCap,
-  Sparkles,
   BookOpen,
   Clock,
   Code2,
@@ -234,7 +233,7 @@ export default function ProfilePage() {
                 </div>
                 <div className="w-px h-4 bg-[var(--border-subtle)]" />
                 <div className="flex items-center gap-1.5 text-xs text-[var(--text-secondary)]">
-                  <Sparkles className="w-4 h-4 text-[var(--accent-secondary)]" />
+                  <CheckCircle2 className="w-4 h-4 text-[var(--accent-secondary)]" />
                   <span className="font-semibold text-[var(--text-primary)]">
                     {Math.max(
                       stats?.topicsCompleted ?? 0,
@@ -330,7 +329,7 @@ export default function ProfilePage() {
           {/* Section 2: Personalization Engine (AI Optimization) */}
           <div className="rounded-[var(--radius-lg)] bg-[var(--bg-secondary)] border border-[var(--border-subtle)] p-6 relative">
             <div className="flex items-center gap-2 mb-2 pb-3 border-b border-[var(--border-subtle)]">
-              <Sparkles className="w-4 h-4 text-[var(--accent-secondary)]" />
+              <Target className="w-4 h-4 text-[var(--accent-secondary)]" />
               <div>
                 <h2 className="font-display text-lg font-semibold text-[var(--text-primary)]">
                   AI Personalization Engine
@@ -622,7 +621,7 @@ export default function ProfilePage() {
                 </>
               ) : (
                 <>
-                  <Sparkles className="w-4 h-4" />
+                  <CheckCircle2 className="w-4 h-4" />
                   Save Profile & Preferences
                 </>
               )}

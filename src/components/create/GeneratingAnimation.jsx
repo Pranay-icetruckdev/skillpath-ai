@@ -6,8 +6,7 @@ import { motion, AnimatePresence } from "motion/react";
 import {
   Check,
   Loader2,
-  Sparkles,
-  Key,
+  Compass,
   AlertCircle,
   ArrowRight,
   BookOpen,
@@ -37,56 +36,8 @@ export default function GeneratingAnimation({ formData }) {
   const { profile } = useAuth();
   const { createRoadmap } = useRoadmaps();
 
-  const runGeneration = async () => {
-    setErrorMessage("");
-
-    try {
-      const payload = {
-        formData,
-        profile,
-      };
-
-      const res = await fetch("/api/generate-roadmap", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-
-      const data = await res.json();
-
-      const roadmapData = data.roadmap || data.fallbackData;
-
-      if (!roadmapData) {
-        throw new Error(data.error || "Failed to generate roadmap curriculum.");
-      }
-
-      // Save to Supabase roadmap store
-      const savedRoadmap = await createRoadmap(roadmapData);
-
-      setSummaryStats({
-        levels: roadmapData.nodes?.length || 0,
-        stages: roadmapData.stages?.length || 0,
-      });
-
-      if (savedRoadmap?.id) {
-        setCreatedRoadmapId(savedRoadmap.id);
-      }
-
-      // Smooth delay so user can see all steps complete
-      setTimeout(() => {
-        setIsComplete(true);
-      }, 800);
-    } catch (err) {
-      console.error("Roadmap generation failed:", err);
-      setErrorMessage(err.message || "An error occurred while generating.");
-    }
-  };
-
   useEffect(() => {
-    if (hasInitiatedRef.current) return;
-    hasInitiatedRef.current = true;
-
-    // Advance generation steps smoothly
+    // Advance generation steps smoothly (re-register interval on StrictMode remount)
     const stepInterval = setInterval(() => {
       setCurrentStep((prev) => {
         if (prev < generationPhases.length - 1) {
@@ -96,10 +47,58 @@ export default function GeneratingAnimation({ formData }) {
       });
     }, 1100);
 
-    runGeneration();
+    async function runGeneration() {
+      setErrorMessage("");
+
+      try {
+        const payload = {
+          formData,
+          profile,
+        };
+
+        const res = await fetch("/api/generate-roadmap", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          signal: AbortSignal.timeout(55000),
+          body: JSON.stringify(payload),
+        });
+
+        const data = await res.json();
+        const roadmapData = data.roadmap || data.fallbackData;
+
+        if (!res.ok || !roadmapData) {
+          throw new Error(data.error || "Failed to generate roadmap curriculum.");
+        }
+
+        const savedRoadmap = await createRoadmap(roadmapData);
+
+        setSummaryStats({
+          levels: roadmapData.nodes?.length || 0,
+          stages: roadmapData.stages?.length || 0,
+        });
+
+        if (savedRoadmap?.id) {
+          setCreatedRoadmapId(savedRoadmap.id);
+        }
+
+        setCurrentStep(generationPhases.length);
+
+        setTimeout(() => {
+          setIsComplete(true);
+        }, 600);
+      } catch (err) {
+        console.error("Roadmap generation failed:", err);
+        setErrorMessage(err.message || "An error occurred while generating.");
+      }
+    }
+
+    if (!hasInitiatedRef.current) {
+      hasInitiatedRef.current = true;
+      runGeneration();
+    }
 
     return () => clearInterval(stepInterval);
-  }, []);
+  }, [createRoadmap, formData, profile]);
 
   const handleStartLearning = () => {
     if (createdRoadmapId) {
@@ -120,13 +119,13 @@ export default function GeneratingAnimation({ formData }) {
             exit={{ opacity: 0, scale: 0.95 }}
             className="w-full space-y-8"
           >
-            {/* Animated glowing icon */}
+            {/* Animated icon */}
             <motion.div
               animate={{ rotate: 360 }}
               transition={{ duration: 4, repeat: Infinity, ease: "linear" }}
-              className="w-16 h-16 mx-auto rounded-full bg-[var(--accent-muted)] border border-[var(--accent-primary)]/30 flex items-center justify-center shadow-[var(--shadow-glow-primary)]"
+              className="w-16 h-16 mx-auto rounded-full bg-[var(--accent-muted)] border border-[var(--accent-primary)]/30 flex items-center justify-center"
             >
-              <Sparkles className="w-8 h-8 text-[var(--accent-primary)]" />
+              <Compass className="w-8 h-8 text-[var(--accent-primary)]" />
             </motion.div>
 
             <div>

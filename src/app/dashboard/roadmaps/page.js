@@ -11,7 +11,6 @@ import {
   Clock,
   BookOpen,
   ArrowRight,
-  Sparkles,
   Layers,
   Globe,
   Lock,
@@ -302,7 +301,7 @@ export default function MyRoadmapsPage() {
         ) : (
           <div className="text-center py-16 px-4 rounded-[var(--radius-xl)] bg-[var(--bg-secondary)] border border-[var(--border-subtle)]">
             <div className="w-14 h-14 mx-auto rounded-full bg-[var(--accent-muted)] flex items-center justify-center mb-4">
-              <Sparkles className="w-7 h-7 text-[var(--accent-primary)]" />
+              <Layers className="w-7 h-7 text-[var(--accent-primary)]" />
             </div>
             <h3 className="font-display text-xl font-bold text-[var(--text-primary)] mb-2">
               {searchQuery || selectedLevel !== "all"

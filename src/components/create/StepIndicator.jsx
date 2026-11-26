@@ -18,7 +18,7 @@ export default function StepIndicator({ currentStep, totalSteps }) {
                 isCompleted &&
                   "bg-[var(--node-completed)] text-white",
                 isCurrent &&
-                  "bg-[var(--accent-primary)] text-neutral-950 font-bold shadow-[var(--shadow-glow-primary)]",
+                  "bg-[var(--accent-primary)] text-neutral-950 font-bold",
                 !isCompleted &&
                   !isCurrent &&
                   "bg-[var(--bg-tertiary)] text-[var(--text-tertiary)] border border-[var(--border-subtle)]"

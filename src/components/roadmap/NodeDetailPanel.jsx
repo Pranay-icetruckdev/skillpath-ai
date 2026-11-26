@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { motion, AnimatePresence } from "motion/react";
 import {
   X,
@@ -12,7 +13,7 @@ import {
   Video,
   Code,
   FileText,
-  Sparkles,
+  Diamond,
   CheckSquare,
   Square,
   GraduationCap,
@@ -20,6 +21,7 @@ import {
   Dumbbell,
   Target,
   Trophy,
+  BotMessageSquare,
 } from "lucide-react";
 import Button from "@/components/ui/Button";
 import { formatTime } from "@/lib/utils";
@@ -31,7 +33,7 @@ const resourceIcons = {
   exercise: BookOpen,
 };
 
-export default function NodeDetailPanel({ node, stage, onClose, onMarkComplete }) {
+export default function NodeDetailPanel({ node, stage, roadmapId, onClose, onMarkComplete }) {
   const [checkedChecklist, setCheckedChecklist] = useState({});
 
   if (!node) return null;
@@ -108,7 +110,7 @@ export default function NodeDetailPanel({ node, stage, onClose, onMarkComplete }
                     </span>
                   ) : node.type === "milestone" ? (
                     <span className="text-amber-400 font-semibold inline-flex items-center gap-1">
-                      <Sparkles className="w-3.5 h-3.5" />
+                      <Diamond className="w-3.5 h-3.5" />
                       Stage Milestone
                     </span>
                   ) : (
@@ -136,7 +138,7 @@ export default function NodeDetailPanel({ node, stage, onClose, onMarkComplete }
               {node.contextTip && (
                 <div className="mb-6 p-4 rounded-[var(--radius-md)] bg-gradient-to-r from-[var(--accent-primary)]/10 via-[var(--accent-secondary)]/10 to-transparent border border-[var(--accent-primary)]/20">
                   <div className="flex items-center gap-2 text-xs font-semibold text-[var(--accent-secondary)] mb-1">
-                    <Sparkles className="w-3.5 h-3.5" />
+                    <Lightbulb className="w-3.5 h-3.5" />
                     <span>Personalized Insight for You</span>
                   </div>
                   <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
@@ -298,7 +300,18 @@ export default function NodeDetailPanel({ node, stage, onClose, onMarkComplete }
             </div>
 
             {/* Bottom Sticky Action Bar */}
-            <div className="sticky bottom-0 p-5 bg-[var(--bg-secondary)] border-t border-[var(--border-subtle)] shadow-[0_-4px_16px_rgba(0,0,0,0.4)]">
+            <div className="sticky bottom-0 p-5 bg-[var(--bg-secondary)] border-t border-[var(--border-subtle)] shadow-[0_-4px_16px_rgba(0,0,0,0.4)] space-y-2.5">
+              {roadmapId && (
+                <Link
+                  href={`/dashboard/mentor?roadmapId=${encodeURIComponent(roadmapId)}&nodeId=${encodeURIComponent(node.id)}`}
+                  className="block"
+                >
+                  <Button variant="secondary" size="md" className="w-full">
+                    <BotMessageSquare className="w-4 h-4 text-[var(--accent-primary)]" />
+                    Ask AI Mentor about this level
+                  </Button>
+                </Link>
+              )}
               {isCompleted ? (
                 <Button variant="success" size="lg" className="w-full" disabled>
                   <Check className="w-4 h-4 mr-1" />

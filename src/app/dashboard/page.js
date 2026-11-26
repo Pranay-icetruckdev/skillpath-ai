@@ -2,7 +2,7 @@
 
 import { motion } from "motion/react";
 import Link from "next/link";
-import { Plus, ArrowRight, Compass, Sparkles } from "lucide-react";
+import { Plus, ArrowRight, Compass } from "lucide-react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import ContinueLearning from "@/components/dashboard/ContinueLearning";
 import RoadmapCard from "@/components/dashboard/RoadmapCard";
@@ -87,7 +87,7 @@ export default function DashboardPage() {
           ) : (
             <div className="rounded-[var(--radius-xl)] bg-[var(--bg-secondary)] border border-[var(--border-subtle)] p-8 text-center relative overflow-hidden">
               <div className="w-12 h-12 mx-auto rounded-full bg-[var(--accent-muted)] flex items-center justify-center mb-4">
-                <Sparkles className="w-6 h-6 text-[var(--accent-primary)]" />
+                <Compass className="w-6 h-6 text-[var(--accent-primary)]" />
               </div>
               <h3 className="font-display text-xl font-bold text-[var(--text-primary)] mb-2">
                 No active roadmap yet

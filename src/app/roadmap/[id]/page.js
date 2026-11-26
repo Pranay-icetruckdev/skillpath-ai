@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useParams } from "next/navigation";
 import { motion } from "motion/react";
-import { ArrowLeft, Clock, BookOpen, Sparkles, Globe, Lock, Star } from "lucide-react";
+import { ArrowLeft, Clock, BookOpen, Globe, Lock, Star } from "lucide-react";
 import Link from "next/link";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import RoadmapPath from "@/components/roadmap/RoadmapPath";
@@ -164,7 +164,7 @@ export default function RoadmapPage() {
           <RoadmapPath roadmap={roadmap} />
         ) : (
           <div className="text-center py-20 rounded-[var(--radius-xl)] bg-[var(--bg-secondary)] border border-[var(--border-subtle)]">
-            <Sparkles className="w-8 h-8 text-[var(--accent-primary)] mx-auto mb-3" />
+            <BookOpen className="w-8 h-8 text-[var(--accent-primary)] mx-auto mb-3" />
             <h3 className="font-display text-lg font-bold text-[var(--text-primary)] mb-1">
               Interactive Levels Generation
             </h3>

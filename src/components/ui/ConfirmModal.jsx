@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, AnimatePresence } from "motion/react";
-import { AlertTriangle, Sparkles, X, ShieldAlert, Star } from "lucide-react";
+import { AlertTriangle, X, ShieldAlert, Star } from "lucide-react";
 import Button from "./Button";
 
 export default function ConfirmModal({
@@ -86,7 +86,7 @@ export default function ConfirmModal({
                 </div>
               )}
               <div className="flex items-start gap-2 text-xs text-[var(--text-secondary)] leading-relaxed">
-                <Sparkles className="w-4 h-4 text-[var(--accent-primary)] flex-shrink-0 mt-0.5" />
+                <AlertTriangle className="w-4 h-4 text-[var(--accent-primary)] flex-shrink-0 mt-0.5" />
                 <span>{rewardNotice}</span>
               </div>
             </div>

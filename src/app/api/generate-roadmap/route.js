@@ -9,6 +9,7 @@ async function callGroqBackup(prompt, groqApiKey) {
       "Content-Type": "application/json",
       Authorization: `Bearer ${groqApiKey}`,
     },
+    signal: AbortSignal.timeout(20000),
     body: JSON.stringify({
       model: "openai/gpt-oss-120b",
       messages: [
@@ -161,6 +162,15 @@ Generate a comprehensive, highly personalized learning roadmap based on the foll
    - "contextTip": a personalized tip or analogy specifically connecting this level's subject to the learner's existing skills or occupation.
    - "prerequisites": array of IDs of the preceding level(s) (e.g. node-1 has empty array [], node-2 has ["node-1"], etc.)
 
+=== TOP-LEVEL JSON OUTPUT SHAPE ===
+Return a single valid JSON object with these exact top-level keys:
+- "title": string (e.g., "Origami Craft Mastery Path")
+- "description": string (2-3 sentences summarizing the personalized journey)
+- "shortDescription": string (concise 1-sentence summary, <= 120 chars)
+- "estimatedWeeks": string (e.g., "6")
+- "stages": array of 3 to 5 stage objects, each with { "id": "stage-1", "name": string, "order": integer, "description": string }
+- "nodes": array of 7 to 12 progressive level objects in strict sequence matching the fields below.
+
 Return strictly a valid JSON object matching the requested schema.`;
 
     const schema = {
@@ -264,45 +274,56 @@ Return strictly a valid JSON object matching the requested schema.`;
     let roadmap = null;
     let modelUsed = null;
 
-    // 1. Primary Attempt: Google Gemini
+    // 1. Primary Attempt: Google Gemini (3.8-flash -> 3.7-flash -> 3.1-flash-lite with per-attempt timeout)
     if (apiKey) {
-      try {
-        const ai = new GoogleGenAI({ apiKey });
-        let response;
+      const ai = new GoogleGenAI({ apiKey });
+      const geminiModels = [
+        "gemini-3.8-flash",
+        "gemini-3.7-flash",
+        "gemini-3.1-flash-lite",
+      ];
+
+      for (const modelName of geminiModels) {
         try {
-          response = await ai.models.generateContent({
-            model: "gemini-2.5-flash",
+          const response = await ai.models.generateContent({
+            model: modelName,
             contents: prompt,
             config: {
               responseMimeType: "application/json",
               responseSchema: schema,
               temperature: 0.7,
+              abortSignal: AbortSignal.timeout(12000),
             },
           });
-          modelUsed = "gemini-2.5-flash";
-        } catch (firstErr) {
-          console.warn("Primary gemini-2.5-flash failed, trying gemini-1.5-flash:", firstErr?.message);
-          response = await ai.models.generateContent({
-            model: "gemini-1.5-flash",
-            contents: prompt,
-            config: {
-              responseMimeType: "application/json",
-              responseSchema: schema,
-              temperature: 0.7,
-            },
-          });
-          modelUsed = "gemini-1.5-flash";
+
+          const rawText = (response.text || "")
+            .replace(/^```json\s*/i, "")
+            .replace(/^```\s*/i, "")
+            .replace(/\s*```$/i, "")
+            .trim();
+
+          const parsed = JSON.parse(rawText);
+          if (
+            Array.isArray(parsed?.nodes) &&
+            parsed.nodes.length > 0 &&
+            Array.isArray(parsed?.stages) &&
+            parsed.stages.length > 0
+          ) {
+            roadmap = parsed;
+            modelUsed = modelName;
+            break;
+          }
+        } catch (geminiError) {
+          console.warn(
+            `Gemini model ${modelName} failed:`,
+            geminiError?.status || geminiError?.name || "",
+            geminiError?.message
+          );
         }
+      }
 
-        const rawText = (response.text || "")
-          .replace(/^```json\s*/i, "")
-          .replace(/^```\s*/i, "")
-          .replace(/\s*```$/i, "")
-          .trim();
-
-        roadmap = JSON.parse(rawText);
-      } catch (geminiError) {
-        console.warn("Google Gemini generation failed. Activating Groq backup...", geminiError?.message);
+      if (!roadmap) {
+        console.warn("All Gemini attempts failed. Activating Groq backup...");
       }
     }
 

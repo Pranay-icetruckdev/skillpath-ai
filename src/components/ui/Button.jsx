@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 
 const variants = {
   primary:
-    "bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-neutral-950 font-semibold shadow-[var(--shadow-glow-primary)]",
+    "bg-[var(--accent-primary)] hover:bg-[var(--accent-primary-hover)] text-neutral-950 font-semibold",
   secondary:
     "bg-transparent border border-[var(--border-medium)] text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] hover:border-[var(--accent-primary)]",
   ghost:

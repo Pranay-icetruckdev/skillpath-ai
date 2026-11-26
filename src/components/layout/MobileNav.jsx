@@ -8,6 +8,7 @@ import {
   Map,
   Plus,
   Compass,
+  BotMessageSquare,
   User,
 } from "lucide-react";
 
@@ -16,6 +17,7 @@ const navItems = [
   { label: "Roadmaps", href: "/dashboard/roadmaps", icon: Map },
   { label: "Create", href: "/dashboard/create", icon: Plus, isCreate: true },
   { label: "Explore", href: "/dashboard/explore", icon: Compass },
+  { label: "Mentor", href: "/dashboard/mentor", icon: BotMessageSquare },
   { label: "Profile", href: "/dashboard/profile", icon: User },
 ];
 
@@ -38,7 +40,7 @@ export default function MobileNav() {
                 href={item.href}
                 className="flex flex-col items-center gap-0.5 -mt-5"
               >
-                <div className="w-12 h-12 rounded-full bg-[var(--accent-primary)] flex items-center justify-center shadow-[var(--shadow-glow-primary)]">
+                <div className="w-12 h-12 rounded-full bg-[var(--accent-primary)] flex items-center justify-center">
                   <Icon className="w-6 h-6 text-neutral-950" />
                 </div>
                 <span className="text-[10px] font-medium text-[var(--accent-primary)]">

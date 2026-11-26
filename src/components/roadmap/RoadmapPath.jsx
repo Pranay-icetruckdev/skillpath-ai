@@ -183,6 +183,7 @@ export default function RoadmapPath({ roadmap }) {
         <NodeDetailPanel
           node={selectedNode}
           stage={selectedStage}
+          roadmapId={roadmap.id}
           onClose={() => setSelectedNode(null)}
           onMarkComplete={(nodeId) => {
             updateNodeStatus(roadmap.id, nodeId, "completed");

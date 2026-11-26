@@ -12,7 +12,6 @@ import {
   Plus,
   Check,
   TrendingUp,
-  Sparkles,
   ArrowRight,
   Filter,
   CheckCircle2,

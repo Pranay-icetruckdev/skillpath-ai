@@ -11,7 +11,6 @@ import {
   Code,
   FolderOpen,
   Shuffle,
-  Sparkles,
   Sprout,
   TreeDeciduous,
 } from "lucide-react";
@@ -232,7 +231,7 @@ export default function CreateRoadmapPage() {
                         className={cn(
                           "group flex items-center gap-4 p-4 sm:p-5 rounded-[var(--radius-lg)] border text-left transition-all cursor-pointer relative overflow-hidden",
                           isSelected
-                            ? "bg-[var(--accent-muted)] border-[var(--accent-primary)] shadow-[var(--shadow-glow-primary)]"
+                            ? "bg-[var(--accent-muted)] border-[var(--accent-primary)]"
                             : "bg-[var(--bg-secondary)] border-[var(--border-subtle)] hover:border-[var(--border-medium)] hover:bg-[var(--bg-elevated)]"
                         )}
                       >
@@ -295,7 +294,7 @@ export default function CreateRoadmapPage() {
                       className={cn(
                         "p-5 rounded-[var(--radius-lg)] border text-center transition-all cursor-pointer",
                         formData.time === opt.id
-                          ? "bg-[var(--accent-muted)] border-[var(--accent-primary)] shadow-[var(--shadow-glow-primary)]"
+                          ? "bg-[var(--accent-muted)] border-[var(--accent-primary)]"
                           : "bg-[var(--bg-secondary)] border-[var(--border-subtle)] hover:border-[var(--border-medium)]"
                       )}
                     >
@@ -360,7 +359,7 @@ export default function CreateRoadmapPage() {
                         className={cn(
                           "flex flex-col items-center gap-3 p-5 rounded-[var(--radius-lg)] border transition-all cursor-pointer",
                           formData.style === style.id
-                            ? "bg-[var(--accent-muted)] border-[var(--accent-primary)] shadow-[var(--shadow-glow-primary)]"
+                            ? "bg-[var(--accent-muted)] border-[var(--accent-primary)]"
                             : "bg-[var(--bg-secondary)] border-[var(--border-subtle)] hover:border-[var(--border-medium)]"
                         )}
                       >
@@ -402,8 +401,8 @@ export default function CreateRoadmapPage() {
           >
             {step === TOTAL_STEPS ? (
               <>
-                <Sparkles className="w-4 h-4" />
                 Generate My Roadmap
+                <ArrowRight className="w-4 h-4" />
               </>
             ) : (
               <>
