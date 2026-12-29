@@ -2,19 +2,9 @@
 
 import { Suspense, useState, useEffect, useRef, useMemo } from "react";
 import { useSearchParams } from "next/navigation";
-import {
-  Send,
-  Plus,
-  History,
-  Trash2,
-  Loader2,
-  BookOpen,
-  HelpCircle,
-  Dumbbell,
-  CheckCircle2,
-} from "lucide-react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import Button from "@/components/ui/Button";
+import { Icon } from "@/components/ui/EditorialIcons";
 import RoadmapSummaryCard from "@/components/mentor/RoadmapSummaryCard";
 import QuizCard from "@/components/mentor/QuizCard";
 import { useAuth } from "@/lib/supabase/auth-context";
@@ -31,6 +21,23 @@ let msgSequence = 0;
 function nextMessageId(prefix) {
   msgSequence += 1;
   return `${prefix}-${msgSequence}`;
+}
+
+function AlertCircleIcon({ className = "w-4 h-4" }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      aria-hidden="true"
+    >
+      <circle cx="10" cy="10" r="7.5" />
+      <path d="M10 6.25V10.5" strokeLinecap="round" />
+      <circle cx="10" cy="13.5" r="0.75" fill="currentColor" />
+    </svg>
+  );
 }
 
 function MentorWorkspace() {
@@ -96,7 +103,9 @@ function MentorWorkspace() {
 
   const focusedNode = useMemo(() => {
     if (!focusedNodeId || !focusedRoadmap) return null;
-    return (focusedRoadmap.nodes || []).find((n) => n.id === focusedNodeId) || null;
+    return (
+      (focusedRoadmap.nodes || []).find((n) => n.id === focusedNodeId) || null
+    );
   }, [focusedRoadmap, focusedNodeId]);
 
   const topicsCompleted = Math.max(
@@ -104,6 +113,12 @@ function MentorWorkspace() {
     profile?.topics_completed ?? 0
   );
   const streak = Math.max(profile?.streak ?? 1, topicsCompleted > 0 ? 1 : 0);
+
+  const userDisplayLabel =
+    profile?.full_name ||
+    user?.user_metadata?.full_name ||
+    user?.email?.split("@")[0] ||
+    "YOU";
 
   const handleSelectSession = async (session) => {
     setShowHistoryMenu(false);
@@ -222,7 +237,7 @@ function MentorWorkspace() {
     {
       title: "Summarize a Roadmap",
       desc: "Get a live progress card & next milestone.",
-      icon: BookOpen,
+      icon: Icon.Book,
       prompt: focusedRoadmap
         ? `Summarize my progress on ${focusedRoadmap.title}`
         : "Summarize my current roadmap progress",
@@ -230,7 +245,7 @@ function MentorWorkspace() {
     {
       title: "Clear a Doubt",
       desc: "Explain any concept using skills you already know.",
-      icon: HelpCircle,
+      icon: Icon.Question,
       prompt: focusedNode
         ? `Explain ${focusedNode.title} clearly with examples`
         : "Explain the current level I am learning in simple terms",
@@ -238,7 +253,7 @@ function MentorWorkspace() {
     {
       title: "Practice Questions",
       desc: "Get targeted drills tailored to your goals.",
-      icon: Dumbbell,
+      icon: Icon.Target,
       prompt: focusedNode
         ? `Give me 2 practice questions for ${focusedNode.title}`
         : "Give me 2 practice questions for my current level",
@@ -246,7 +261,7 @@ function MentorWorkspace() {
     {
       title: "Quiz Me",
       desc: "Take a quick multiple-choice mastery check.",
-      icon: CheckCircle2,
+      icon: Icon.CheckCircle,
       prompt: focusedNode
         ? `Quiz me on ${focusedNode.title}`
         : "Quiz me on my current roadmap level",
@@ -271,15 +286,16 @@ function MentorWorkspace() {
   ];
 
   return (
-    <div className="flex flex-col h-[calc(100vh-5rem)] lg:h-screen bg-[var(--bg-primary)]">
-      {/* Minimal Top Bar */}
-      <header className="flex flex-wrap items-center justify-between gap-3 px-4 lg:px-8 h-auto min-h-[68px] py-3 border-b border-[var(--border-subtle)]">
+    <div className="flex flex-col h-[calc(100vh-5rem)] lg:h-screen bg-[#0E0F11]">
+      {/* Top Bar */}
+      <header className="px-4 sm:px-6 py-3.5 min-h-[60px] border-b border-[#262930] bg-[#121418] flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-baseline gap-3">
-          <h1 className="font-display text-xl font-bold text-[var(--text-primary)]">
+          <h1 className="text-[16px] font-semibold tracking-tight text-[#F2F0EA]">
             AI Mentor
           </h1>
-          <span className="text-xs text-[var(--text-tertiary)]">
-            {roadmaps.length} {roadmaps.length === 1 ? "roadmap" : "roadmaps"} synced
+          <span className="font-mono-tech text-[11px] text-[#6C6A65]">
+            {roadmaps.length} {roadmaps.length === 1 ? "roadmap" : "roadmaps"}{" "}
+            synced
             {" • "}
             {topicsCompleted} topics done
             {" • "}
@@ -296,7 +312,7 @@ function MentorWorkspace() {
               setFocusedRoadmapId(e.target.value);
               setFocusedNodeId(null);
             }}
-            className="px-3 py-2 rounded-[var(--radius-md)] bg-[var(--bg-tertiary)] border border-[var(--border-medium)] text-xs font-medium text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-primary)] cursor-pointer max-w-[180px]"
+            className="px-3 py-1.5 rounded-md bg-[#15171A] border border-[#262930] focus:border-[#E05A3A] text-[12.5px] text-[#F2F0EA] outline-none cursor-pointer max-w-[180px] transition-colors"
           >
             <option value="all">All Roadmaps</option>
             {roadmaps.map((r) => (
@@ -306,53 +322,63 @@ function MentorWorkspace() {
             ))}
           </select>
 
-          {/* Saved Chats Dropdown */}
+          {/* Saved Conversations Dropdown */}
           <div className="relative" ref={historyRef}>
             <button
               type="button"
               onClick={() => setShowHistoryMenu((v) => !v)}
-              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-[var(--radius-md)] bg-[var(--bg-secondary)] border border-[var(--border-medium)] text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-colors cursor-pointer"
+              aria-expanded={showHistoryMenu}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#15171A] hover:bg-[#1C1F24] border border-[#262930] hover:border-[#363A44] text-[12.5px] text-[#9B9993] hover:text-[#F2F0EA] transition-colors cursor-pointer"
             >
-              <History className="w-3.5 h-3.5" />
+              <Icon.Bookmark className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Saved</span>
               {sessions.length > 0 && (
-                <span className="text-[var(--text-tertiary)]">({sessions.length})</span>
+                <span className="font-mono-tech text-[11px] text-[#6C6A65]">
+                  ({sessions.length})
+                </span>
               )}
             </button>
 
             {showHistoryMenu && (
-              <div className="absolute right-0 mt-2 w-72 rounded-[var(--radius-lg)] bg-[var(--bg-secondary)] border border-[var(--border-medium)] shadow-[var(--shadow-elevated)] z-30 overflow-hidden">
-                <div className="px-3.5 py-2.5 border-b border-[var(--border-subtle)] text-xs font-semibold text-[var(--text-secondary)]">
+              <div className="absolute right-0 mt-2 w-72 rounded-lg bg-[#15171A] border border-[#262930] z-30 overflow-hidden">
+                <div className="px-3.5 py-2.5 border-b border-[#262930] bg-[#121418] font-mono-tech text-[10.5px] uppercase tracking-[0.12em] text-[#6C6A65]">
                   Saved Conversations
                 </div>
-                <div className="max-h-64 overflow-y-auto divide-y divide-[var(--border-subtle)]">
+                <div className="max-h-64 overflow-y-auto divide-y divide-[#262930]">
                   {sessions.length > 0 ? (
                     sessions.map((s) => (
                       <div
                         key={s.id}
                         onClick={() => handleSelectSession(s)}
-                        className="flex items-center justify-between gap-2 px-3.5 py-2.5 hover:bg-[var(--bg-tertiary)] cursor-pointer transition-colors"
+                        className={`flex items-center justify-between gap-2 px-3.5 py-2.5 hover:bg-[#1C1F24] cursor-pointer transition-colors ${
+                          activeSessionId === s.id
+                            ? "bg-[#1C1F24] border-l-2 border-l-[#E05A3A]"
+                            : ""
+                        }`}
                       >
                         <div className="min-w-0">
-                          <p className="text-xs font-medium text-[var(--text-primary)] truncate">
+                          <p className="text-[12.5px] font-medium text-[#F2F0EA] truncate">
                             {s.title || "Mentor Session"}
                           </p>
-                          <p className="text-[11px] text-[var(--text-tertiary)]">
-                            {new Date(s.updated_at || s.created_at).toLocaleDateString()}
+                          <p className="font-mono-tech text-[10.5px] text-[#6C6A65] mt-0.5">
+                            {new Date(
+                              s.updated_at || s.created_at
+                            ).toLocaleDateString()}
                           </p>
                         </div>
                         <button
                           type="button"
                           onClick={(e) => handleDeleteSession(s.id, e)}
                           title="Delete conversation"
-                          className="p-1 rounded text-[var(--text-tertiary)] hover:text-red-400 transition-colors cursor-pointer"
+                          aria-label="Delete conversation"
+                          className="p-1.5 rounded text-[#6C6A65] hover:text-[#D64545] hover:bg-[#D64545]/10 transition-colors cursor-pointer shrink-0"
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          <Icon.Trash className="w-3.5 h-3.5" />
                         </button>
                       </div>
                     ))
                   ) : (
-                    <div className="px-4 py-6 text-center text-xs text-[var(--text-tertiary)]">
+                    <div className="px-4 py-6 text-center text-[12.5px] text-[#6C6A65]">
                       No saved chats yet. Start asking a question!
                     </div>
                   )}
@@ -365,30 +391,32 @@ function MentorWorkspace() {
           <button
             type="button"
             onClick={handleNewChat}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-[var(--radius-md)] bg-[var(--bg-secondary)] border border-[var(--border-medium)] text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#15171A] hover:bg-[#1C1F24] border border-[#262930] hover:border-[#363A44] text-[12.5px] text-[#F2F0EA] transition-colors cursor-pointer"
           >
-            <Plus className="w-3.5 h-3.5" />
+            <Icon.Plus className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">New Chat</span>
           </button>
         </div>
       </header>
 
       {/* Centered Conversation Column */}
-      <div className="flex-1 overflow-y-auto px-4 py-6">
-        <div className="max-w-[760px] mx-auto">
-          {/* Focused level indicator when launched from NodeDetailPanel */}
+      <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col">
+        <div className="max-w-[760px] w-full mx-auto flex-1 flex flex-col">
+          {/* Focused level banner when launched from NodeDetailPanel */}
           {focusedNode && (
-            <div className="mb-6 flex items-center justify-between gap-3 px-4 py-2.5 rounded-[var(--radius-md)] bg-[var(--bg-secondary)] border border-[var(--border-subtle)] text-xs text-[var(--text-secondary)]">
-              <span>
-                Focused on:{" "}
-                <strong className="text-[var(--text-primary)]">
+            <div className="mb-6 flex items-center justify-between gap-3 px-4 py-2.5 rounded-md bg-[#15171A] border border-[#262930] border-l-2 border-l-[#E05A3A] text-[12.5px] text-[#9B9993]">
+              <span className="min-w-0 truncate">
+                <span className="font-mono-tech text-[10.5px] uppercase tracking-[0.1em] text-[#E05A3A] mr-2">
+                  Focus
+                </span>
+                <strong className="font-medium text-[#F2F0EA]">
                   {focusedRoadmap?.title} — {focusedNode.title}
                 </strong>
               </span>
               <button
                 type="button"
                 onClick={() => setFocusedNodeId(null)}
-                className="text-[var(--text-tertiary)] hover:text-[var(--text-primary)] cursor-pointer"
+                className="font-mono-tech text-[11px] uppercase tracking-wider text-[#6C6A65] hover:text-[#F2F0EA] transition-colors cursor-pointer shrink-0"
               >
                 Clear
               </button>
@@ -397,33 +425,31 @@ function MentorWorkspace() {
 
           {messages.length === 0 ? (
             /* Welcome / Empty State */
-            <div className="py-10 sm:py-16">
-              <div className="text-center mb-10">
-                <h2 className="font-display text-3xl font-bold text-[var(--text-primary)] mb-2">
+            <div className="my-auto py-6 sm:py-10 space-y-8">
+              <div className="text-center space-y-2">
+                <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#F2F0EA]">
                   How can I help you learn today?
                 </h2>
-                <p className="text-sm text-[var(--text-secondary)]">
+                <p className="text-[14px] text-[#9B9993]">
                   Ask doubts, request practice questions, or generate a roadmap summary card.
                 </p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {starterCards.map((card) => {
-                  const Icon = card.icon;
+                  const IconComp = card.icon;
                   return (
                     <button
                       key={card.title}
                       type="button"
                       onClick={() => sendPrompt(card.prompt)}
-                      className="p-5 rounded-[var(--radius-lg)] bg-[var(--bg-tertiary)] border border-[var(--border-subtle)] hover:border-[var(--border-medium)] hover:bg-[var(--bg-elevated)] text-left transition-colors cursor-pointer"
+                      className="text-left p-5 rounded-lg bg-[#15171A] hover:bg-[#1C1F24] border border-[#262930] hover:border-[#363A44] transition-colors cursor-pointer space-y-1.5"
                     >
-                      <div className="flex items-center gap-2.5 mb-2">
-                        <Icon className="w-4 h-4 text-[var(--accent-primary)]" />
-                        <span className="font-display text-base font-semibold text-[var(--text-primary)]">
-                          {card.title}
-                        </span>
+                      <div className="flex items-center gap-2 text-[14.5px] font-semibold text-[#F2F0EA]">
+                        <IconComp className="w-4 h-4 text-[#E05A3A] shrink-0" />
+                        <span>{card.title}</span>
                       </div>
-                      <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
+                      <p className="text-[13px] text-[#9B9993] leading-relaxed">
                         {card.desc}
                       </p>
                     </button>
@@ -438,7 +464,10 @@ function MentorWorkspace() {
                 if (msg.role === "user") {
                   return (
                     <div key={msg.id} className="flex justify-end">
-                      <div className="max-w-[85%] px-4 py-3 rounded-[var(--radius-lg)] bg-[var(--bg-tertiary)] border border-[var(--border-subtle)] text-sm text-[var(--text-primary)] leading-relaxed">
+                      <div className="max-w-[85%] p-4 rounded-lg bg-[#1C1F24] border border-[#363A44] text-[14px] text-[#F2F0EA] leading-relaxed">
+                        <div className="font-mono-tech text-[10px] uppercase tracking-[0.1em] text-[#6C6A65] mb-1">
+                          {userDisplayLabel}
+                        </div>
                         {msg.content}
                       </div>
                     </div>
@@ -448,7 +477,10 @@ function MentorWorkspace() {
                 return (
                   <div key={msg.id} className="space-y-4">
                     {msg.content && (
-                      <div className="text-[15px] text-[var(--text-primary)] leading-relaxed whitespace-pre-line">
+                      <div className="p-4 rounded-lg bg-[#15171A] border border-[#262930] text-[14.5px] text-[#F2F0EA] leading-relaxed whitespace-pre-line">
+                        <div className="font-mono-tech text-[10px] uppercase tracking-[0.1em] text-[#6C6A65] mb-1.5">
+                          SkillPath AI Mentor
+                        </div>
                         {msg.content}
                       </div>
                     )}
@@ -457,9 +489,7 @@ function MentorWorkspace() {
                       <RoadmapSummaryCard
                         data={msg.cardData}
                         onQuizClick={(roadmapTitle, levelTitle) =>
-                          sendPrompt(
-                            `Quiz me on ${levelTitle || roadmapTitle}`
-                          )
+                          sendPrompt(`Quiz me on ${levelTitle || roadmapTitle}`)
                         }
                       />
                     )}
@@ -479,15 +509,22 @@ function MentorWorkspace() {
               })}
 
               {isSending && (
-                <div className="flex items-center gap-2 text-sm text-[var(--text-secondary)]">
-                  <Loader2 className="w-4 h-4 animate-spin text-[var(--accent-primary)]" />
+                <div className="inline-flex items-center gap-2.5 px-3.5 py-2.5 rounded-md bg-[#15171A] border border-[#262930] font-mono-tech text-[12px] text-[#9B9993]">
+                  <span
+                    className="w-3.5 h-3.5 rounded-full border-2 border-[#262930] border-t-[#E05A3A] animate-spin"
+                    aria-hidden="true"
+                  />
                   <span>Thinking...</span>
                 </div>
               )}
 
               {errorMsg && (
-                <div className="p-3.5 rounded-[var(--radius-md)] bg-red-500/10 border border-red-500/20 text-sm text-red-400">
-                  {errorMsg}
+                <div
+                  role="alert"
+                  className="p-3.5 rounded-md bg-[#D64545]/10 border border-[#D64545]/40 text-[13px] text-[#F2F0EA] flex items-start gap-2.5"
+                >
+                  <AlertCircleIcon className="w-4 h-4 text-[#D64545] shrink-0 mt-0.5" />
+                  <span>{errorMsg}</span>
                 </div>
               )}
 
@@ -497,9 +534,9 @@ function MentorWorkspace() {
         </div>
       </div>
 
-      {/* Quick Chips + Composer */}
-      <div className="px-4 pb-5 pt-2">
-        <div className="max-w-[760px] mx-auto space-y-3">
+      {/* Bottom Pinned Quick Chips + Composer */}
+      <div className="px-4 sm:px-6 pb-4 sm:pb-5 pt-3 border-t border-[#262930] bg-[#0E0F11]">
+        <div className="max-w-[760px] mx-auto space-y-2.5">
           {messages.length > 0 && (
             <div className="flex flex-wrap gap-2">
               {quickChips.map((chip) => (
@@ -508,7 +545,7 @@ function MentorWorkspace() {
                   type="button"
                   disabled={isSending}
                   onClick={() => sendPrompt(chip.prompt)}
-                  className="px-3.5 py-1.5 rounded-full bg-[var(--bg-secondary)] border border-[var(--border-subtle)] text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-medium)] transition-colors cursor-pointer disabled:opacity-50"
+                  className="px-3 py-1.5 rounded-md bg-[#15171A] hover:bg-[#1C1F24] border border-[#262930] hover:border-[#363A44] text-[12px] text-[#9B9993] hover:text-[#F2F0EA] transition-colors cursor-pointer disabled:opacity-50"
                 >
                   {chip.label}
                 </button>
@@ -521,14 +558,14 @@ function MentorWorkspace() {
               e.preventDefault();
               sendPrompt();
             }}
-            className="flex items-center gap-3 p-2 pl-4 rounded-[var(--radius-lg)] bg-[var(--bg-secondary)] border border-[var(--border-medium)] focus-within:border-[var(--accent-primary)] transition-colors"
+            className="flex items-center gap-2 p-2 rounded-lg bg-[#15171A] border border-[#262930] focus-within:border-[#E05A3A] transition-colors"
           >
             <input
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask a doubt, request practice questions, or ask for a summary..."
-              className="flex-1 bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none"
+              className="flex-1 bg-transparent px-3 py-2 text-[13.5px] text-[#F2F0EA] placeholder:text-[#6C6A65] focus:outline-none"
             />
             <Button
               type="submit"
@@ -536,7 +573,7 @@ function MentorWorkspace() {
               disabled={!input.trim() || isSending}
             >
               <span>Send</span>
-              <Send className="w-3.5 h-3.5" />
+              <Icon.Send className="w-3.5 h-3.5" />
             </Button>
           </form>
         </div>
@@ -550,7 +587,7 @@ export default function MentorPage() {
     <DashboardLayout>
       <Suspense
         fallback={
-          <div className="flex items-center justify-center h-[70vh] text-sm text-[var(--text-secondary)]">
+          <div className="flex items-center justify-center h-[70vh] font-mono-tech text-[12px] text-[#9B9993]">
             Loading AI Mentor...
           </div>
         }

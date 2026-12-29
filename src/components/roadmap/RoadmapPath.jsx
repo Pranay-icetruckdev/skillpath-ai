@@ -1,10 +1,11 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
+import { Trophy } from "lucide-react";
 import RoadmapNode from "./RoadmapNode";
 import StageHeader from "./StageHeader";
 import NodeDetailPanel from "./NodeDetailPanel";
-import { Trophy } from "lucide-react";
+import { Icon } from "@/components/ui/EditorialIcons";
 import { useRoadmaps } from "@/lib/supabase/roadmap-context";
 
 export default function RoadmapPath({ roadmap }) {
@@ -12,11 +13,17 @@ export default function RoadmapPath({ roadmap }) {
   const currentRef = useRef(null);
   const { updateNodeStatus } = useRoadmaps();
 
+  const stages = Array.isArray(roadmap?.stages) ? roadmap.stages : [];
+  const allNodes = Array.isArray(roadmap?.nodes) ? roadmap.nodes : [];
+
   // Group nodes by stage
-  const stageGroups = roadmap.stages.map((stage) => ({
+  const stageGroups = stages.map((stage) => ({
     stage,
-    nodes: roadmap.nodes.filter((n) => n.stageId === stage.id),
+    nodes: allNodes.filter((n) => n.stageId === stage.id),
   }));
+
+  const isAllCompleted =
+    allNodes.length > 0 && allNodes.every((n) => n.status === "completed");
 
   // Scroll to current node on mount
   useEffect(() => {
@@ -29,149 +36,186 @@ export default function RoadmapPath({ roadmap }) {
   }, []);
 
   const selectedStage = selectedNode
-    ? roadmap.stages.find((s) => s.id === selectedNode.stageId)
+    ? stages.find((s) => s.id === selectedNode.stageId)
     : null;
 
-  // Determine connector state between two nodes
-  const getConnectorStyle = (prevNode, nextNode) => {
+  // Crisp hairline connector color/style between two nodes
+  const getConnectorBackground = (prevNode, nextNode) => {
+    if (!prevNode || !nextNode) return "#262930";
     if (prevNode.status === "completed" && nextNode.status === "completed") {
-      return {
-        background: "var(--node-completed)",
-        opacity: 0.5,
-      };
+      return "#10B981";
     }
     if (
       prevNode.status === "completed" &&
       (nextNode.status === "current" || nextNode.status === "available")
     ) {
-      return {
-        background: "linear-gradient(to bottom, var(--node-completed), var(--accent-primary))",
-        opacity: 0.6,
-      };
+      return "linear-gradient(to bottom, #10B981, #E05A3A)";
     }
     if (prevNode.status === "current") {
-      return {
-        background: "var(--accent-primary)",
-        opacity: 0.3,
-      };
+      return "#E05A3A";
     }
-    return {
-      background: "var(--border-subtle)",
-      opacity: 0.3,
-    };
+    return "#262930";
   };
 
   return (
-    <div className="relative">
-      {/* The winding path */}
+    <div className="relative rounded-lg border border-[#262930] bg-[#0E0F11] bg-blueprint-dots px-4 sm:px-8 py-6">
+      {/* Subtle architectural winding path */}
       <div className="relative max-w-2xl mx-auto">
-        {stageGroups.map((group, stageIdx) => (
-          <div key={group.stage.id}>
-            {/* Stage header */}
-            <StageHeader stage={group.stage} index={stageIdx} />
+        {stageGroups.map((group, stageIdx) => {
+          const lastNodeInStage = group.nodes[group.nodes.length - 1];
+          const firstNodeNextStage =
+            stageIdx < stageGroups.length - 1
+              ? stageGroups[stageIdx + 1].nodes[0]
+              : null;
 
-            {/* Nodes in this stage */}
-            <div className="relative py-2">
-              {group.nodes.map((node, nodeIdx) => {
-                // Calculate global index for animation delay
-                const globalIdx =
-                  stageGroups
-                    .slice(0, stageIdx)
-                    .reduce((sum, g) => sum + g.nodes.length, 0) + nodeIdx;
+          return (
+            <div key={group.stage.id}>
+              {/* Stage header */}
+              <StageHeader stage={group.stage} index={stageIdx} />
 
-                // Alternate positions: snake pattern within each stage
-                const positionInStage = nodeIdx;
-                const isLeft = positionInStage % 2 === 0;
-                const position = isLeft ? "left" : "right";
+              {/* Nodes in this stage */}
+              <div className="relative py-2">
+                {group.nodes.map((node, nodeIdx) => {
+                  const globalIdx =
+                    stageGroups
+                      .slice(0, stageIdx)
+                      .reduce((sum, g) => sum + g.nodes.length, 0) + nodeIdx;
 
-                // Offset for the winding effect
-                const offsetX = isLeft ? "0%" : "45%";
+                  const isLeft = nodeIdx % 2 === 0;
+                  const position = isLeft ? "left" : "right";
+                  const isCurrent = node.status === "current";
+                  const isLast = nodeIdx === group.nodes.length - 1;
+                  const prevNode = nodeIdx > 0 ? group.nodes[nodeIdx - 1] : null;
 
-                const isCurrent = node.status === "current";
-                const isLast = nodeIdx === group.nodes.length - 1;
-                const prevNode = nodeIdx > 0 ? group.nodes[nodeIdx - 1] : null;
-
-                return (
-                  <div key={node.id}>
-                    {/* Connector line from previous node */}
-                    {nodeIdx > 0 && (
-                      <div className="flex justify-center py-1">
-                        <div className="relative h-8 w-px flex items-center justify-center">
-                          {/* Vertical connector */}
+                  return (
+                    <div key={node.id}>
+                      {/* Orthogonal hairline step connector from previous node */}
+                      {nodeIdx > 0 && (
+                        <div className="relative h-10 w-full" aria-hidden="true">
+                          {/* Upper vertical drop from previous node side */}
                           <div
-                            className="absolute w-0.5 h-full rounded-full"
+                            className="absolute w-px h-1/2 top-0"
                             style={{
-                              ...getConnectorStyle(prevNode, node),
-                              left: "50%",
-                              transform: "translateX(-50%)",
+                              left: isLeft ? "calc(96% - 22px)" : "calc(4% + 22px)",
+                              background:
+                                prevNode?.status === "completed"
+                                  ? "#10B981"
+                                  : prevNode?.status === "current"
+                                  ? "#E05A3A"
+                                  : "#262930",
                             }}
                           />
-                          {/* Horizontal offset connector for winding effect */}
-                          {prevNode && (positionInStage % 2 !== (positionInStage - 1) % 2) && (
-                            <div
-                              className="absolute h-0.5 rounded-full"
-                              style={{
-                                ...getConnectorStyle(prevNode, node),
-                                width: "60px",
-                                top: "50%",
-                                left: isLeft ? "0" : "-60px",
-                              }}
-                            />
-                          )}
+                          {/* Horizontal hairline bridge */}
+                          <div
+                            className="absolute h-px top-1/2"
+                            style={{
+                              left: "calc(4% + 22px)",
+                              right: "calc(4% + 22px)",
+                              background:
+                                prevNode?.status === "completed" &&
+                                node.status === "completed"
+                                  ? "#10B981"
+                                  : prevNode?.status === "completed" &&
+                                    (node.status === "current" ||
+                                      node.status === "available")
+                                  ? `linear-gradient(${isLeft ? "to left" : "to right"}, #10B981, #E05A3A)`
+                                  : prevNode?.status === "current"
+                                  ? "#E05A3A"
+                                  : "#262930",
+                            }}
+                          />
+                          {/* Lower vertical drop into current node side */}
+                          <div
+                            className="absolute w-px h-1/2 bottom-0"
+                            style={{
+                              left: isLeft ? "calc(4% + 22px)" : "calc(96% - 22px)",
+                              background:
+                                prevNode?.status === "completed" &&
+                                node.status === "completed"
+                                  ? "#10B981"
+                                  : prevNode?.status === "completed" &&
+                                    (node.status === "current" ||
+                                      node.status === "available")
+                                  ? "#E05A3A"
+                                  : prevNode?.status === "current"
+                                  ? "#E05A3A"
+                                  : "#262930",
+                            }}
+                          />
                         </div>
-                      </div>
-                    )}
+                      )}
 
-                    {/* Node row */}
-                    <div
-                      ref={isCurrent ? currentRef : null}
-                      className="relative"
-                      style={{
-                        paddingLeft: isLeft ? "5%" : "0",
-                        paddingRight: isLeft ? "0" : "5%",
-                        marginLeft: isLeft ? "0" : "auto",
-                        maxWidth: "75%",
-                        marginRight: isLeft ? "auto" : "0",
-                      }}
-                    >
-                      <RoadmapNode
-                        node={node}
-                        index={globalIdx}
-                        position={position}
-                        onClick={setSelectedNode}
-                      />
-                    </div>
-
-                    {/* Connector line to next node or next stage */}
-                    {isLast && stageIdx < stageGroups.length - 1 && (
-                      <div className="flex justify-center py-1">
-                        <div
-                          className="w-0.5 h-10 rounded-full"
-                          style={{
-                            background: "var(--border-subtle)",
-                            opacity: 0.4,
-                          }}
+                      {/* Node row */}
+                      <div
+                        ref={isCurrent ? currentRef : null}
+                        className="relative"
+                        style={{
+                          paddingLeft: isLeft ? "4%" : "0",
+                          paddingRight: isLeft ? "0" : "4%",
+                          marginLeft: isLeft ? "0" : "auto",
+                          maxWidth: "82%",
+                          marginRight: isLeft ? "auto" : "0",
+                        }}
+                      >
+                        <RoadmapNode
+                          node={node}
+                          index={globalIdx}
+                          position={position}
+                          onClick={setSelectedNode}
                         />
                       </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        ))}
 
-        {/* Completion badge at the bottom */}
-        <div className="flex justify-center pt-6 pb-10">
+                      {/* Hairline connector to next stage */}
+                      {isLast && stageIdx < stageGroups.length - 1 && (
+                        <div className="flex justify-center py-2" aria-hidden="true">
+                          <div
+                            className="w-px h-10"
+                            style={{
+                              background: getConnectorBackground(
+                                lastNodeInStage,
+                                firstNodeNextStage
+                              ),
+                            }}
+                          />
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
+
+        {/* Hairline connector into completion badge */}
+        {allNodes.length > 0 && (
+          <div className="flex justify-center pt-2" aria-hidden="true">
+            <div
+              className="w-px h-8"
+              style={{
+                background: isAllCompleted ? "#10B981" : "#262930",
+              }}
+            />
+          </div>
+        )}
+
+        {/* Completion badge at bottom */}
+        <div className="flex justify-center pb-6">
           <div
-            className="flex items-center gap-2 px-5 py-2.5 rounded-full border shadow-sm"
-            style={{
-              background: "var(--bg-secondary)",
-              borderColor: "var(--border-subtle)",
-            }}
+            className={`inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full border bg-[#15171A] ${
+              isAllCompleted ? "border-[#10B981]/50" : "border-[#262930]"
+            }`}
           >
-            <Trophy className="w-5 h-5 text-amber-400" />
-            <span className="text-sm font-semibold text-[var(--text-secondary)]">
+            {isAllCompleted ? (
+              <Trophy className="w-4 h-4 text-[#10B981]" strokeWidth={1.75} />
+            ) : (
+              <Icon.Target className="w-4 h-4 text-[#E05A3A]" />
+            )}
+            <span
+              className={`font-mono-tech text-[11px] uppercase tracking-[0.14em] ${
+                isAllCompleted ? "text-[#10B981]" : "text-[#9B9993]"
+              }`}
+            >
               Skill Mastery
             </span>
           </div>
@@ -187,7 +231,9 @@ export default function RoadmapPath({ roadmap }) {
           onClose={() => setSelectedNode(null)}
           onMarkComplete={(nodeId) => {
             updateNodeStatus(roadmap.id, nodeId, "completed");
-            setSelectedNode((prev) => (prev ? { ...prev, status: "completed" } : null));
+            setSelectedNode((prev) =>
+              prev ? { ...prev, status: "completed" } : null
+            );
           }}
         />
       )}

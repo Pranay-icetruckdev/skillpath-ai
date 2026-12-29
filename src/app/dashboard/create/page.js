@@ -1,43 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
-import {
-  ArrowLeft,
-  ArrowRight,
-  BookOpen,
-  Video,
-  Code,
-  FolderOpen,
-  Shuffle,
-  Sprout,
-  TreeDeciduous,
-} from "lucide-react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import StepIndicator from "@/components/create/StepIndicator";
 import GeneratingAnimation from "@/components/create/GeneratingAnimation";
 import Button from "@/components/ui/Button";
+import { Icon } from "@/components/ui/EditorialIcons";
 import { cn } from "@/lib/utils";
-
-// Modern custom Seed Icon matching Lucide stroke and viewBox conventions
-function SeedIcon({ className = "w-6 h-6", ...props }) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-      {...props}
-    >
-      <path d="M12 22C16.9706 22 21 17.9706 21 13C21 8.02944 14 2 12 2C10 2 3 8.02944 3 13C3 17.9706 7.02944 22 12 22Z" />
-      <path d="M12 7V14C12 16 10.5 17.5 8.5 17.5" />
-    </svg>
-  );
-}
 
 const TOTAL_STEPS = 5;
 
@@ -55,22 +25,22 @@ const levels = [
     id: "beginner",
     label: "Beginner",
     desc: "I've never done this before",
-    icon: SeedIcon,
-    stageText: "Seed Stage",
+    icon: Icon.Seed,
+    stageText: "SEED STAGE",
   },
   {
     id: "intermediate",
     label: "Intermediate",
     desc: "I know the fundamentals",
-    icon: Sprout,
-    stageText: "Plant Stage",
+    icon: Icon.Plant,
+    stageText: "PLANT STAGE",
   },
   {
     id: "advanced",
     label: "Advanced",
     desc: "I already have experience",
-    icon: TreeDeciduous,
-    stageText: "Tree Stage",
+    icon: Icon.Tree,
+    stageText: "TREE STAGE",
   },
 ];
 
@@ -82,11 +52,11 @@ const timeOptions = [
 ];
 
 const learningStyles = [
-  { id: "video", label: "Video", icon: Video },
-  { id: "reading", label: "Reading", icon: BookOpen },
-  { id: "hands-on", label: "Hands-on", icon: Code },
-  { id: "projects", label: "Projects", icon: FolderOpen },
-  { id: "mixed", label: "Mixed", icon: Shuffle },
+  { id: "video", label: "Video", icon: Icon.Video },
+  { id: "reading", label: "Reading", icon: Icon.Book },
+  { id: "hands-on", label: "Hands-on", icon: Icon.Code },
+  { id: "projects", label: "Projects", icon: Icon.Folder },
+  { id: "mixed", label: "Mixed", icon: Icon.Shuffle },
 ];
 
 export default function CreateRoadmapPage() {
@@ -139,43 +109,46 @@ export default function CreateRoadmapPage() {
 
   return (
     <DashboardLayout>
-      <div className="max-w-2xl mx-auto px-4 lg:px-8 py-8">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-10">
+      <div className="max-w-3xl mx-auto px-6 py-10 lg:py-14 space-y-12">
+        {/* Top Stepper Row */}
+        <div className="flex items-center justify-center gap-4 sm:gap-6">
           <button
+            type="button"
             onClick={handleBack}
             disabled={step === 1}
             className={cn(
-              "flex items-center gap-2 text-sm font-medium transition-colors cursor-pointer",
+              "inline-flex items-center gap-1.5 text-[13px] font-medium transition-colors mr-1 sm:mr-2",
               step === 1
-                ? "text-[var(--text-tertiary)] cursor-default"
-                : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                ? "text-[#6C6A65] cursor-default"
+                : "text-[#9B9993] hover:text-[#F2F0EA] cursor-pointer"
             )}
           >
-            <ArrowLeft className="w-4 h-4" />
-            Back
+            <Icon.ArrowLeft className="w-4 h-4" />
+            <span>Back</span>
           </button>
+
           <StepIndicator currentStep={step} totalSteps={TOTAL_STEPS} />
-          <div className="w-16" />
+
+          <div className="hidden sm:block w-14" aria-hidden="true" />
         </div>
 
         {/* Step content */}
         <AnimatePresence mode="wait">
           <motion.div
             key={step}
-            initial={{ opacity: 0, x: 30 }}
+            initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -30 }}
-            transition={{ duration: 0.25 }}
+            exit={{ opacity: 0, x: -20 }}
+            transition={{ duration: 0.2 }}
           >
             {/* Step 1: Skill */}
             {step === 1 && (
-              <div className="space-y-6">
-                <div className="text-center mb-8">
-                  <h2 className="font-display text-3xl font-bold text-[var(--text-primary)] mb-2">
+              <div className="max-w-xl mx-auto space-y-6">
+                <div className="text-center space-y-1.5">
+                  <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#F2F0EA]">
                     What do you want to learn?
-                  </h2>
-                  <p className="text-sm text-[var(--text-secondary)]">
+                  </h1>
+                  <p className="text-[14px] text-[#9B9993]">
                     Enter any skill or topic you want to master
                   </p>
                 </div>
@@ -187,7 +160,7 @@ export default function CreateRoadmapPage() {
                     setFormData({ ...formData, skill: e.target.value })
                   }
                   placeholder="e.g. React Development"
-                  className="w-full px-6 py-4 rounded-[var(--radius-lg)] bg-[var(--bg-secondary)] border border-[var(--border-subtle)] text-lg text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none focus:border-[var(--accent-primary)] focus:ring-1 focus:ring-[var(--accent-primary)] transition-all"
+                  className="w-full px-4 py-3.5 rounded-lg bg-[#15171A] border border-[#262930] focus:border-[#E05A3A] outline-none text-[15px] text-[#F2F0EA] placeholder:text-[#6C6A65] transition-colors"
                   autoFocus
                 />
 
@@ -195,10 +168,11 @@ export default function CreateRoadmapPage() {
                   {suggestions.map((s) => (
                     <button
                       key={s}
+                      type="button"
                       onClick={() => setFormData({ ...formData, skill: s })}
-                      className="px-4 py-2 rounded-full bg-[var(--bg-tertiary)] border border-[var(--border-subtle)] text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--accent-primary)] transition-all cursor-pointer"
+                      className="px-3 py-1.5 rounded-md bg-[#15171A] hover:bg-[#1C1F24] border border-[#262930] hover:border-[#363A44] text-[12px] text-[#9B9993] hover:text-[#F2F0EA] transition-colors cursor-pointer"
                     >
-                      {s}
+                      + {s}
                     </button>
                   ))}
                 </div>
@@ -207,19 +181,19 @@ export default function CreateRoadmapPage() {
 
             {/* Step 2: Level */}
             {step === 2 && (
-              <div className="space-y-6">
-                <div className="text-center mb-8">
-                  <h2 className="font-display text-3xl font-bold text-[var(--text-primary)] mb-2">
+              <div className="max-w-xl mx-auto space-y-6">
+                <div className="text-center space-y-1.5">
+                  <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#F2F0EA]">
                     What&apos;s your current level?
-                  </h2>
-                  <p className="text-sm text-[var(--text-secondary)]">
+                  </h1>
+                  <p className="text-[14px] text-[#9B9993]">
                     This helps us tailor the starting point of your roadmap
                   </p>
                 </div>
 
-                <div className="grid gap-3.5">
+                <div className="space-y-3">
                   {levels.map((level) => {
-                    const Icon = level.icon;
+                    const IconComp = level.icon;
                     const isSelected = formData.level === level.id;
                     return (
                       <button
@@ -229,39 +203,39 @@ export default function CreateRoadmapPage() {
                           setFormData({ ...formData, level: level.id })
                         }
                         className={cn(
-                          "group flex items-center gap-4 p-4 sm:p-5 rounded-[var(--radius-lg)] border text-left transition-all cursor-pointer relative overflow-hidden",
+                          "w-full text-left p-4 rounded-lg border transition-colors flex items-center gap-4 cursor-pointer",
                           isSelected
-                            ? "bg-[var(--accent-muted)] border-[var(--accent-primary)]"
-                            : "bg-[var(--bg-secondary)] border-[var(--border-subtle)] hover:border-[var(--border-medium)] hover:bg-[var(--bg-elevated)]"
+                            ? "bg-[#1C1F24] border-[#E05A3A]"
+                            : "bg-[#15171A] border-[#262930] hover:border-[#363A44]"
                         )}
                       >
                         <div
                           className={cn(
-                            "w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 transition-all duration-200",
+                            "w-10 h-10 rounded-full flex items-center justify-center shrink-0 border transition-colors",
                             isSelected
-                              ? "bg-[var(--accent-primary)] text-neutral-950 shadow-md scale-105"
-                              : "bg-[var(--bg-tertiary)] text-[var(--accent-primary)] border border-[var(--border-subtle)] group-hover:border-[var(--accent-primary)]/40 group-hover:bg-[var(--accent-muted)]/50"
+                              ? "bg-[#E05A3A]/12 border-[#E05A3A] text-[#E05A3A]"
+                              : "bg-[#121418] border-[#262930] text-[#9B9993]"
                           )}
                         >
-                          <Icon className="w-6 h-6 stroke-[2.2]" />
+                          <IconComp className="w-5 h-5" />
                         </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2">
-                            <span className="font-semibold text-base text-[var(--text-primary)]">
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-[15px] font-semibold text-[#F2F0EA]">
                               {level.label}
                             </span>
                             <span
                               className={cn(
-                                "text-[10px] uppercase tracking-wider font-bold px-2 py-0.5 rounded-full transition-colors",
+                                "font-mono-tech text-[10px] px-2 py-0.5 rounded-sm border",
                                 isSelected
-                                  ? "bg-neutral-900/60 text-[var(--accent-primary)] border border-[var(--accent-primary)]/40"
-                                  : "bg-[var(--bg-tertiary)] text-[var(--text-tertiary)] border border-[var(--border-subtle)]"
+                                  ? "bg-[#121418] border-[#E05A3A]/50 text-[#E05A3A]"
+                                  : "bg-[#121418] border-[#262930] text-[#9B9993]"
                               )}
                             >
                               {level.stageText}
                             </span>
                           </div>
-                          <div className="text-sm text-[var(--text-secondary)] mt-0.5">
+                          <div className="text-[13px] text-[#9B9993] mt-0.5">
                             {level.desc}
                           </div>
                         </div>
@@ -274,50 +248,54 @@ export default function CreateRoadmapPage() {
 
             {/* Step 3: Time */}
             {step === 3 && (
-              <div className="space-y-6">
-                <div className="text-center mb-8">
-                  <h2 className="font-display text-3xl font-bold text-[var(--text-primary)] mb-2">
+              <div className="max-w-xl mx-auto space-y-6">
+                <div className="text-center space-y-1.5">
+                  <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#F2F0EA]">
                     How much time can you dedicate?
-                  </h2>
-                  <p className="text-sm text-[var(--text-secondary)]">
+                  </h1>
+                  <p className="text-[14px] text-[#9B9993]">
                     We&apos;ll adjust the pace of your learning journey
                   </p>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
-                  {timeOptions.map((opt) => (
-                    <button
-                      key={opt.id}
-                      onClick={() =>
-                        setFormData({ ...formData, time: opt.id })
-                      }
-                      className={cn(
-                        "p-5 rounded-[var(--radius-lg)] border text-center transition-all cursor-pointer",
-                        formData.time === opt.id
-                          ? "bg-[var(--accent-muted)] border-[var(--accent-primary)]"
-                          : "bg-[var(--bg-secondary)] border-[var(--border-subtle)] hover:border-[var(--border-medium)]"
-                      )}
-                    >
-                      <div className="font-display text-lg font-bold text-[var(--text-primary)]">
-                        {opt.label}
-                      </div>
-                      <div className="text-xs text-[var(--text-secondary)] mt-1">
-                        {opt.desc}
-                      </div>
-                    </button>
-                  ))}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {timeOptions.map((opt) => {
+                    const isSelected = formData.time === opt.id;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() =>
+                          setFormData({ ...formData, time: opt.id })
+                        }
+                        className={cn(
+                          "p-5 rounded-lg border text-center transition-colors cursor-pointer",
+                          isSelected
+                            ? "bg-[#1C1F24] border-[#E05A3A]"
+                            : "bg-[#15171A] border-[#262930] hover:border-[#363A44]"
+                        )}
+                      >
+                        <div className="text-[15px] font-semibold text-[#F2F0EA]">
+                          {opt.label}
+                        </div>
+                        <div className="font-mono-tech text-[11px] text-[#9B9993] mt-1">
+                          {opt.desc}
+                        </div>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
             )}
 
             {/* Step 4: Goal */}
             {step === 4 && (
-              <div className="space-y-6">
-                <div className="text-center mb-8">
-                  <h2 className="font-display text-3xl font-bold text-[var(--text-primary)] mb-2">
+              <div className="max-w-xl mx-auto space-y-6">
+                <div className="text-center space-y-1.5">
+                  <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#F2F0EA]">
                     What&apos;s your goal?
-                  </h2>
-                  <p className="text-sm text-[var(--text-secondary)]">
+                  </h1>
+                  <p className="text-[14px] text-[#9B9993]">
                     Tell us what you want to achieve
                   </p>
                 </div>
@@ -328,8 +306,8 @@ export default function CreateRoadmapPage() {
                     setFormData({ ...formData, goal: e.target.value })
                   }
                   placeholder="e.g. Become a professional frontend developer"
-                  rows={4}
-                  className="w-full px-5 py-4 rounded-[var(--radius-lg)] bg-[var(--bg-secondary)] border border-[var(--border-subtle)] text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none focus:border-[var(--accent-primary)] focus:ring-1 focus:ring-[var(--accent-primary)] transition-all resize-none"
+                  rows={5}
+                  className="w-full p-4 rounded-lg bg-[#15171A] border border-[#262930] focus:border-[#E05A3A] outline-none text-[14.5px] text-[#F2F0EA] placeholder:text-[#6C6A65] transition-colors resize-none"
                   autoFocus
                 />
               </div>
@@ -337,50 +315,41 @@ export default function CreateRoadmapPage() {
 
             {/* Step 5: Learning Style */}
             {step === 5 && (
-              <div className="space-y-6">
-                <div className="text-center mb-8">
-                  <h2 className="font-display text-3xl font-bold text-[var(--text-primary)] mb-2">
+              <div className="max-w-xl mx-auto space-y-6">
+                <div className="text-center space-y-1.5">
+                  <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#F2F0EA]">
                     How do you like to learn?
-                  </h2>
-                  <p className="text-sm text-[var(--text-secondary)]">
+                  </h1>
+                  <p className="text-[14px] text-[#9B9993]">
                     We&apos;ll prioritize resources that match your style
                   </p>
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                   {learningStyles.map((style) => {
-                    const Icon = style.icon;
+                    const IconComp = style.icon;
+                    const isSelected = formData.style === style.id;
                     return (
                       <button
                         key={style.id}
+                        type="button"
                         onClick={() =>
                           setFormData({ ...formData, style: style.id })
                         }
                         className={cn(
-                          "flex flex-col items-center gap-3 p-5 rounded-[var(--radius-lg)] border transition-all cursor-pointer",
-                          formData.style === style.id
-                            ? "bg-[var(--accent-muted)] border-[var(--accent-primary)]"
-                            : "bg-[var(--bg-secondary)] border-[var(--border-subtle)] hover:border-[var(--border-medium)]"
+                          "p-5 rounded-lg border flex flex-col items-center justify-center gap-2.5 transition-colors cursor-pointer",
+                          isSelected
+                            ? "bg-[#1C1F24] border-[#E05A3A] text-[#F2F0EA]"
+                            : "bg-[#15171A] border-[#262930] hover:border-[#363A44] text-[#9B9993] hover:text-[#F2F0EA]"
                         )}
                       >
-                        <Icon
-                          className="w-6 h-6"
-                          style={{
-                            color:
-                              formData.style === style.id
-                                ? "var(--accent-primary)"
-                                : "var(--text-secondary)",
-                          }}
+                        <IconComp
+                          className={cn(
+                            "w-5 h-5",
+                            isSelected ? "text-[#E05A3A]" : "text-[#9B9993]"
+                          )}
                         />
-                        <span
-                          className="text-sm font-medium"
-                          style={{
-                            color:
-                              formData.style === style.id
-                                ? "var(--text-primary)"
-                                : "var(--text-secondary)",
-                          }}
-                        >
+                        <span className="text-[13.5px] font-medium">
                           {style.label}
                         </span>
                       </button>
@@ -392,24 +361,11 @@ export default function CreateRoadmapPage() {
           </motion.div>
         </AnimatePresence>
 
-        {/* Navigation buttons */}
-        <div className="flex justify-end mt-10">
-          <Button
-            size="lg"
-            onClick={handleNext}
-            disabled={!canProceed()}
-          >
-            {step === TOTAL_STEPS ? (
-              <>
-                Generate My Roadmap
-                <ArrowRight className="w-4 h-4" />
-              </>
-            ) : (
-              <>
-                Continue
-                <ArrowRight className="w-4 h-4" />
-              </>
-            )}
+        {/* Navigation button */}
+        <div className="max-w-xl mx-auto flex justify-end pt-2">
+          <Button size="lg" onClick={handleNext} disabled={!canProceed()}>
+            {step === TOTAL_STEPS ? "Generate My Roadmap" : "Continue"}
+            <Icon.ArrowRight className="w-4 h-4" />
           </Button>
         </div>
       </div>

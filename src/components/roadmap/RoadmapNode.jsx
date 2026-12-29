@@ -1,192 +1,174 @@
 "use client";
 
 import { motion } from "motion/react";
-import { Check, Lock, Diamond, Trophy } from "lucide-react";
+import { Lock, Diamond, Trophy } from "lucide-react";
+import { Icon } from "@/components/ui/EditorialIcons";
 import { cn } from "@/lib/utils";
 
 export default function RoadmapNode({ node, index, onClick, position = "left" }) {
   const isLeft = position === "left";
-
-  const nodeStyles = {
-    completed: {
-      bg: "var(--node-completed)",
-      border: "var(--node-completed)",
-      shadow: "0 0 12px var(--node-completed-glow)",
-      size: "w-12 h-12",
-    },
-    current: {
-      bg: "var(--node-current)",
-      border: "var(--node-current)",
-      shadow: "0 0 20px var(--node-current-glow), 0 0 40px var(--node-current-glow)",
-      size: "w-14 h-14",
-    },
-    available: {
-      bg: "var(--bg-tertiary)",
-      border: "var(--node-available)",
-      shadow: "none",
-      size: "w-12 h-12",
-    },
-    locked: {
-      bg: "var(--node-locked)",
-      border: "var(--border-subtle)",
-      shadow: "none",
-      size: "w-11 h-11",
-    },
-  };
-
-  const style = nodeStyles[node.status];
-
   const isMilestone = node.type === "milestone";
   const isFinal = node.type === "final";
+  const status = node.status || "locked";
+  const isClickable = status !== "locked";
 
-  const getNodeSize = () => {
-    if (isFinal) return "w-16 h-16";
-    if (isMilestone) return "w-14 h-14";
-    return style.size;
-  };
+  const sizeClass = isFinal
+    ? "w-14 h-14"
+    : isMilestone
+    ? "w-12 h-12"
+    : status === "current"
+    ? "w-12 h-12"
+    : "w-11 h-11";
 
-  const getNodeBg = () => {
-    if (isMilestone && node.status !== "locked") return "var(--node-milestone)";
-    if (isFinal && node.status !== "locked") return "var(--node-final)";
-    return style.bg;
-  };
-
-  const getNodeBorder = () => {
-    if (isMilestone && node.status !== "locked") return "var(--node-milestone)";
-    if (isFinal && node.status !== "locked") return "var(--node-final)";
-    return style.border;
-  };
-
-  const getNodeShadow = () => {
-    if (isMilestone && node.status === "completed") return "0 0 16px var(--node-milestone-glow)";
-    if (isFinal && node.status !== "locked") return "0 0 20px var(--node-final-glow)";
-    return style.shadow;
+  const getVisualClasses = () => {
+    if (status === "completed") {
+      return "bg-[#10B981] border-[#10B981] text-[#0E0F11]";
+    }
+    if (status === "current") {
+      return "bg-[#E05A3A] border-[#E05A3A] text-[#0E0F11] ring-2 ring-[#E05A3A]/35 ring-offset-2 ring-offset-[#0E0F11]";
+    }
+    if (status === "available") {
+      if (isFinal) {
+        return "bg-[#15171A] border-[#C94B2D] hover:bg-[#1C1F24] hover:border-[#E05A3A] text-[#E05A3A]";
+      }
+      if (isMilestone) {
+        return "bg-[#15171A] border-[#E05A3A] hover:bg-[#1C1F24] text-[#E05A3A]";
+      }
+      return "bg-[#15171A] border-[#363A44] hover:border-[#E05A3A]/70 hover:bg-[#1C1F24] text-[#9B9993]";
+    }
+    return "bg-[#0E0F11] border-[#262930] text-[#6C6A65]";
   };
 
   const renderIcon = () => {
-    if (node.status === "completed") {
-      return <Check className="w-5 h-5 text-white" strokeWidth={3} />;
+    if (status === "completed") {
+      return <Icon.Check className="w-5 h-5" />;
     }
-    if (node.status === "current") {
-      return <div className="w-3.5 h-3.5 rounded-full bg-neutral-950 animate-pulse" />;
-    }
-    if (node.status === "locked") {
-      return <Lock className="w-4 h-4 text-[var(--text-tertiary)]" />;
-    }
-    if (isMilestone) {
-      return <Diamond className="w-5 h-5 text-white" />;
+    if (status === "locked") {
+      return <Lock className="w-4 h-4" strokeWidth={1.6} />;
     }
     if (isFinal) {
-      return <Trophy className="w-6 h-6 text-white" />;
+      return (
+        <Trophy
+          className={cn(
+            "w-5 h-5",
+            status === "current" ? "text-[#0E0F11]" : "text-[#E05A3A]"
+          )}
+          strokeWidth={1.75}
+        />
+      );
     }
-    return <div className="w-2.5 h-2.5 rounded-full bg-[var(--text-secondary)]" />;
+    if (isMilestone) {
+      return (
+        <Diamond
+          className={cn(
+            "w-4 h-4",
+            status === "current" ? "text-[#0E0F11]" : "text-[#E05A3A]"
+          )}
+          strokeWidth={1.75}
+        />
+      );
+    }
+    if (status === "current") {
+      return <div className="w-2.5 h-2.5 rounded-[2px] bg-[#0E0F11]" />;
+    }
+    return <div className="w-2 h-2 rounded-full bg-[#9B9993]" />;
   };
-
-  const isClickable = node.status !== "locked";
 
   return (
     <motion.div
-      initial={{ opacity: 0, scale: 0.6, y: 15 }}
-      animate={{ opacity: 1, scale: 1, y: 0 }}
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
       transition={{
-        delay: index * 0.08,
-        duration: 0.4,
-        type: "spring",
-        stiffness: 200,
+        delay: Math.min(index * 0.05, 0.5),
+        duration: 0.3,
       }}
       className={cn(
-        "flex items-center gap-4",
-        isLeft ? "flex-row" : "flex-row-reverse",
-        "relative"
+        "flex items-center gap-4 relative",
+        isLeft ? "flex-row" : "flex-row-reverse"
       )}
     >
-      {/* Node circle */}
+      {/* Crisp geometric node */}
       <button
+        type="button"
         onClick={() => isClickable && onClick?.(node)}
         disabled={!isClickable}
+        aria-label={`${node.title} — ${status}`}
         className={cn(
-          "relative flex-shrink-0 rounded-full flex items-center justify-center transition-all duration-300 border-2",
-          getNodeSize(),
-          isClickable && "cursor-pointer hover:scale-110",
-          !isClickable && "cursor-not-allowed opacity-60",
-          node.status === "current" && "animate-pulse-glow",
-          isMilestone && "rotate-45"
+          "relative flex-shrink-0 flex items-center justify-center border transition-all duration-150",
+          sizeClass,
+          isMilestone ? "rounded-[4px] rotate-45" : "rounded-full",
+          isFinal && !isMilestone && "rounded-lg",
+          getVisualClasses(),
+          isClickable
+            ? "cursor-pointer hover:scale-[1.05] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E05A3A] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0E0F11]"
+            : "cursor-not-allowed opacity-70"
         )}
-        style={{
-          background: getNodeBg(),
-          borderColor: getNodeBorder(),
-          boxShadow: getNodeShadow(),
-          borderRadius: isMilestone ? "var(--radius-md)" : "50%",
-        }}
       >
-        <span className={cn(isMilestone && "-rotate-45")}>
+        <span className={cn("flex items-center justify-center", isMilestone && "-rotate-45")}>
           {renderIcon()}
         </span>
       </button>
 
-      {/* Label */}
+      {/* Node Label */}
       <div
         className={cn(
-          "flex flex-col",
-          isLeft ? "items-start" : "items-end text-right"
+          "flex flex-col min-w-0",
+          isLeft ? "items-start text-left" : "items-end text-right"
         )}
       >
-        <span
+        <div
           className={cn(
-            "text-[10px] font-mono uppercase tracking-wider mb-0.5",
-            node.status === "completed"
-              ? "text-emerald-400/80"
-              : node.status === "current"
-              ? "text-[var(--accent-secondary)] font-bold"
-              : "text-[var(--text-tertiary)]"
+            "flex items-center gap-2 mb-0.5",
+            !isLeft && "flex-row-reverse"
           )}
         >
-          Level {node.levelNumber || node.order || index + 1}
-        </span>
-        <span
+          <span
+            className={cn(
+              "font-mono-tech text-[10px] uppercase tracking-[0.14em]",
+              status === "completed"
+                ? "text-[#10B981]"
+                : status === "current"
+                ? "text-[#E05A3A]"
+                : "text-[#6C6A65]"
+            )}
+          >
+            Level {node.levelNumber || node.order || index + 1}
+          </span>
+
+          {(isMilestone || isFinal) && status !== "locked" && (
+            <span className="font-mono-tech text-[9px] uppercase tracking-[0.12em] px-1.5 py-0.5 rounded-[3px] bg-[#15171A] border border-[#262930] text-[#E05A3A]">
+              {isFinal ? "Capstone" : "Milestone"}
+            </span>
+          )}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => isClickable && onClick?.(node)}
+          disabled={!isClickable}
           className={cn(
-            "text-sm font-semibold leading-tight",
-            node.status === "completed" && "text-[var(--node-completed)]",
-            node.status === "current" && "text-[var(--text-primary)]",
-            node.status === "available" && "text-[var(--text-primary)]",
-            node.status === "locked" && "text-[var(--text-tertiary)]"
+            "text-[14px] font-medium leading-snug tracking-tight transition-colors",
+            isLeft ? "text-left" : "text-right",
+            status === "completed" && "text-[#F2F0EA] hover:text-[#10B981]",
+            status === "current" && "text-[#F2F0EA] hover:text-[#E05A3A]",
+            status === "available" && "text-[#F2F0EA] hover:text-[#E05A3A]",
+            status === "locked" && "text-[#6C6A65]",
+            isClickable ? "cursor-pointer" : "cursor-not-allowed"
           )}
         >
           {node.title}
-        </span>
-        {node.status === "current" && (
-          <motion.span
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            className="text-[10px] font-medium text-[var(--accent-primary)] mt-0.5 uppercase tracking-wider"
-          >
+        </button>
+
+        {status === "current" && (
+          <span className="inline-flex items-center gap-1.5 font-mono-tech text-[10px] uppercase tracking-[0.1em] text-[#E05A3A] mt-1">
+            <span className="w-1.5 h-1.5 rounded-[1px] bg-[#E05A3A]" />
             In Progress
-          </motion.span>
-        )}
-        {node.status === "completed" && (
-          <span className="inline-flex items-center gap-1 text-[10px] text-emerald-400 mt-0.5">
-            <Check className="w-3 h-3" />
-            Completed
           </span>
         )}
-        {(isMilestone || isFinal) && node.status !== "locked" && (
-          <span
-            className="text-[10px] font-semibold mt-0.5 uppercase tracking-wider inline-flex items-center gap-1"
-            style={{
-              color: isFinal ? "var(--node-final)" : "var(--node-milestone)",
-            }}
-          >
-            {isFinal ? (
-              <>
-                <Trophy className="w-3 h-3" />
-                Final Project
-              </>
-            ) : (
-              <>
-                <Diamond className="w-3 h-3" />
-                Milestone
-              </>
-            )}
+        {status === "completed" && (
+          <span className="inline-flex items-center gap-1 font-mono-tech text-[10px] uppercase tracking-[0.1em] text-[#10B981] mt-1">
+            <Icon.Check className="w-3 h-3" />
+            Completed
           </span>
         )}
       </div>

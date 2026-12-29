@@ -1,28 +1,22 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "motion/react";
 import {
   X,
-  Clock,
-  Check,
   Lock,
   ExternalLink,
-  BookOpen,
   Video,
   Code,
   FileText,
   Diamond,
-  CheckSquare,
-  Square,
   GraduationCap,
   Lightbulb,
   Dumbbell,
-  Target,
   Trophy,
-  BotMessageSquare,
 } from "lucide-react";
+import { Icon } from "@/components/ui/EditorialIcons";
 import Button from "@/components/ui/Button";
 import { formatTime } from "@/lib/utils";
 
@@ -30,17 +24,34 @@ const resourceIcons = {
   docs: FileText,
   video: Video,
   tutorial: Code,
-  exercise: BookOpen,
+  exercise: Icon.Book,
 };
 
-export default function NodeDetailPanel({ node, stage, roadmapId, onClose, onMarkComplete }) {
+export default function NodeDetailPanel({
+  node,
+  stage,
+  roadmapId,
+  onClose,
+  onMarkComplete,
+}) {
   const [checkedChecklist, setCheckedChecklist] = useState({});
+
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape" && onClose) {
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [onClose]);
 
   if (!node) return null;
 
   const isCompleted = node.status === "completed";
   const isLocked = node.status === "locked";
   const levelNum = node.levelNumber || node.order || 1;
+  const completedChecks = Object.values(checkedChecklist).filter(Boolean).length;
 
   const toggleChecklist = (index) => {
     setCheckedChecklist((prev) => ({
@@ -58,158 +69,174 @@ export default function NodeDetailPanel({ node, stage, roadmapId, onClose, onMar
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
             onClick={onClose}
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40"
+            className="fixed inset-0 bg-black/75 backdrop-blur-[2px] z-40"
           />
 
-          {/* Panel */}
-          <motion.div
+          {/* Slide-over Drawer */}
+          <motion.aside
+            role="dialog"
+            aria-modal="true"
+            aria-label={node.title}
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
-            transition={{ type: "spring", stiffness: 300, damping: 30 }}
-            className="fixed top-0 right-0 h-full w-full sm:w-[520px] bg-[var(--bg-secondary)] border-l border-[var(--border-subtle)] z-50 overflow-y-auto flex flex-col justify-between"
+            transition={{ type: "spring", stiffness: 340, damping: 34 }}
+            className="fixed top-0 right-0 h-full w-full sm:w-[520px] bg-[#121418] border-l border-[#262930] z-50 overflow-y-auto flex flex-col justify-between"
           >
-            <div className="p-6 lg:p-8">
+            {/* Top hairline accent */}
+            <div className="sticky top-0 z-10 h-[2px] w-full bg-[#E05A3A] flex-shrink-0" />
+
+            <div className="p-6 lg:p-8 flex-1">
               {/* Top Bar: Level Badge & Stage */}
-              <div className="flex items-start justify-between mb-4">
-                <div className="flex items-center gap-2">
-                  <span className="px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-[var(--accent-muted)] border border-[var(--accent-primary)]/40 text-[var(--accent-primary)]">
+              <div className="flex items-start justify-between gap-4 mb-5">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <span className="px-2.5 py-1 rounded-[4px] font-mono-tech text-[11px] font-medium uppercase tracking-[0.1em] bg-[#E05A3A]/12 border border-[#E05A3A]/30 text-[#E05A3A]">
                     Level {levelNum}
                   </span>
-                  <span className="text-xs font-medium text-[var(--text-tertiary)] uppercase tracking-wider">
+                  <span className="font-mono-tech text-[11px] uppercase tracking-[0.14em] text-[#6C6A65]">
                     {stage?.name || node.stageName || `Stage ${stage?.order || 1}`}
                   </span>
                 </div>
                 <button
+                  type="button"
                   onClick={onClose}
-                  className="p-1.5 rounded-[var(--radius-md)] hover:bg-[var(--bg-tertiary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
-                  title="Close panel"
+                  aria-label="Close panel"
+                  className="p-1.5 rounded-[4px] text-[#6C6A65] hover:text-[#F2F0EA] hover:bg-[#1C1F24] border border-transparent hover:border-[#262930] transition-colors cursor-pointer flex-shrink-0"
                 >
-                  <X className="w-5 h-5" />
+                  <X className="w-4 h-4" />
                 </button>
               </div>
 
               {/* Title */}
-              <h2 className="font-display text-2xl font-bold text-[var(--text-primary)] mb-3 leading-snug">
+              <h2 className="text-2xl font-semibold tracking-tight text-[#F2F0EA] mb-4 leading-snug">
                 {node.title}
               </h2>
 
-              {/* Badges row */}
-              <div className="flex flex-wrap items-center gap-3 mb-6 text-xs text-[var(--text-secondary)]">
-                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-[var(--radius-sm)] bg-[var(--bg-tertiary)] border border-[var(--border-subtle)]">
-                  <Clock className="w-3.5 h-3.5 text-[var(--accent-secondary)]" />
-                  <span>Est. {formatTime(node.estimatedMinutes)}</span>
-                </div>
+              {/* Meta Pills Row */}
+              <div className="flex flex-wrap items-center gap-2 mb-7">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] bg-[#15171A] border border-[#262930] font-mono-tech text-[11px] text-[#9B9993]">
+                  <Icon.Clock className="w-3.5 h-3.5 text-[#6C6A65]" />
+                  Est. {formatTime(node.estimatedMinutes)}
+                </span>
 
-                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-[var(--radius-sm)] bg-[var(--bg-tertiary)] border border-[var(--border-subtle)] capitalize">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] bg-[#15171A] border border-[#262930] font-mono-tech text-[11px] text-[#9B9993]">
                   {node.type === "final" ? (
-                    <span className="text-orange-400 font-semibold inline-flex items-center gap-1">
-                      <Trophy className="w-3.5 h-3.5" />
-                      Capstone Project
-                    </span>
+                    <>
+                      <Trophy className="w-3.5 h-3.5 text-[#E05A3A]" strokeWidth={1.6} />
+                      <span className="text-[#F2F0EA]">Capstone Project</span>
+                    </>
                   ) : node.type === "milestone" ? (
-                    <span className="text-amber-400 font-semibold inline-flex items-center gap-1">
-                      <Diamond className="w-3.5 h-3.5" />
-                      Stage Milestone
-                    </span>
+                    <>
+                      <Diamond className="w-3.5 h-3.5 text-[#E05A3A]" strokeWidth={1.6} />
+                      <span className="text-[#F2F0EA]">Stage Milestone</span>
+                    </>
                   ) : (
-                    <span className="inline-flex items-center gap-1">
-                      <BookOpen className="w-3.5 h-3.5 text-[var(--accent-primary)]" />
-                      Core Lesson
-                    </span>
+                    <>
+                      <Icon.Book className="w-3.5 h-3.5 text-[#6C6A65]" />
+                      <span>Core Lesson</span>
+                    </>
                   )}
-                </div>
+                </span>
 
                 {isCompleted && (
-                  <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 inline-flex items-center gap-1">
-                    <Check className="w-3 h-3" />
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[4px] font-mono-tech text-[11px] bg-[#10B981]/10 border border-[#10B981]/30 text-[#10B981]">
+                    <Icon.Check className="w-3 h-3" />
                     Completed
                   </span>
                 )}
                 {node.status === "current" && (
-                  <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-[var(--accent-muted)] border border-[var(--accent-primary)]/30 text-[var(--accent-primary)]">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] font-mono-tech text-[11px] bg-[#E05A3A]/12 border border-[#E05A3A]/30 text-[#E05A3A]">
+                    <span className="w-1.5 h-1.5 rounded-[1px] bg-[#E05A3A]" />
                     In Progress
                   </span>
                 )}
               </div>
 
-              {/* AI Context Tip (Secondary Profile Context) */}
+              {/* Context Tip Callout — crisp vermilion left hairline */}
               {node.contextTip && (
-                <div className="mb-6 p-4 rounded-[var(--radius-md)] bg-gradient-to-r from-[var(--accent-primary)]/10 via-[var(--accent-secondary)]/10 to-transparent border border-[var(--accent-primary)]/20">
-                  <div className="flex items-center gap-2 text-xs font-semibold text-[var(--accent-secondary)] mb-1">
-                    <Lightbulb className="w-3.5 h-3.5" />
-                    <span>Personalized Insight for You</span>
+                <div className="mb-7 p-4 rounded-r-md bg-[#15171A] border border-[#262930] border-l-2 border-l-[#E05A3A]">
+                  <div className="flex items-center gap-2 font-mono-tech text-[10px] uppercase tracking-[0.14em] text-[#E05A3A] mb-1.5">
+                    <Lightbulb className="w-3.5 h-3.5" strokeWidth={1.6} />
+                    <span>Personalized Insight</span>
                   </div>
-                  <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                  <p className="text-[13px] text-[#9B9993] leading-relaxed">
                     {node.contextTip}
                   </p>
                 </div>
               )}
 
-              {/* Overview / Description */}
-              <div className="mb-6">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-tertiary)] mb-2 flex items-center gap-1.5">
-                  <BookOpen className="w-3.5 h-3.5 text-[var(--accent-primary)]" />
-                  Overview
-                </h3>
-                <p className="text-sm text-[var(--text-secondary)] leading-relaxed">
-                  {node.description}
-                </p>
-              </div>
+              {/* Overview */}
+              {node.description && (
+                <section className="mb-7">
+                  <h3 className="font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[#6C6A65] mb-2.5 flex items-center gap-2">
+                    <Icon.Book className="w-3.5 h-3.5 text-[#9B9993]" />
+                    Overview
+                  </h3>
+                  <p className="text-[13.5px] text-[#9B9993] leading-relaxed">
+                    {node.description}
+                  </p>
+                </section>
+              )}
 
-              {/* What to Learn */}
+              {/* What You'll Learn */}
               {Array.isArray(node.whatToLearn) && node.whatToLearn.length > 0 && (
-                <div className="mb-6">
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-tertiary)] mb-2.5 flex items-center gap-1.5">
-                    <Lightbulb className="w-3.5 h-3.5 text-amber-400" />
+                <section className="mb-7">
+                  <h3 className="font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[#6C6A65] mb-3 flex items-center gap-2">
+                    <Icon.Layers className="w-3.5 h-3.5 text-[#9B9993]" />
                     What You&apos;ll Learn
                   </h3>
                   <div className="space-y-2">
                     {node.whatToLearn.map((concept, i) => (
                       <div
                         key={i}
-                        className="flex items-start gap-2.5 text-sm p-2.5 rounded-[var(--radius-md)] bg-[var(--bg-tertiary)]/70 border border-[var(--border-subtle)]"
+                        className="flex items-start gap-3 px-3.5 py-2.5 rounded-md bg-[#15171A] border border-[#262930]"
                       >
-                        <div className="w-1.5 h-1.5 rounded-full bg-[var(--accent-secondary)] mt-2 flex-shrink-0" />
-                        <span className="text-[var(--text-primary)] text-xs leading-relaxed">
+                        <span className="font-mono-tech text-[10px] text-[#6C6A65] mt-0.5 tabular-nums flex-shrink-0">
+                          {String(i + 1).padStart(2, "0")}
+                        </span>
+                        <span className="text-[13px] text-[#F2F0EA] leading-relaxed">
                           {concept}
                         </span>
                       </div>
                     ))}
                   </div>
-                </div>
+                </section>
               )}
 
-              {/* Learning Resources */}
+              {/* Curated Learning Resources */}
               {Array.isArray(node.resources) && node.resources.length > 0 && (
-                <div className="mb-6">
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-tertiary)] mb-2.5 flex items-center gap-1.5">
-                    <GraduationCap className="w-3.5 h-3.5 text-cyan-400" />
+                <section className="mb-7">
+                  <h3 className="font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[#6C6A65] mb-3 flex items-center gap-2">
+                    <GraduationCap className="w-3.5 h-3.5 text-[#9B9993]" strokeWidth={1.6} />
                     Curated Learning Resources
                   </h3>
-                  <div className="space-y-2.5">
+                  <div className="space-y-2">
                     {node.resources.map((resource, i) => {
-                      const Icon = resourceIcons[resource.type] || FileText;
+                      const ResourceIcon = resourceIcons[resource.type] || FileText;
                       return (
                         <a
                           key={i}
                           href={resource.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="block p-3 rounded-[var(--radius-md)] bg-[var(--bg-tertiary)] border border-[var(--border-subtle)] hover:border-[var(--accent-primary)]/50 transition-all group"
+                          className="block p-3.5 rounded-md bg-[#15171A] border border-[#262930] hover:border-[#363A44] hover:bg-[#1C1F24] transition-colors group"
                         >
-                          <div className="flex items-center justify-between mb-1">
-                            <div className="flex items-center gap-2">
-                              <Icon className="w-4 h-4 text-[var(--accent-secondary)] flex-shrink-0" />
-                              <span className="text-xs font-semibold text-[var(--text-primary)] group-hover:text-[var(--accent-secondary)] transition-colors line-clamp-1">
+                          <div className="flex items-center justify-between gap-2 mb-1">
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <ResourceIcon className="w-4 h-4 text-[#E05A3A] flex-shrink-0" />
+                              <span className="text-[13px] font-medium text-[#F2F0EA] group-hover:text-[#E05A3A] transition-colors truncate">
                                 {resource.title}
                               </span>
                             </div>
-                            <ExternalLink className="w-3.5 h-3.5 text-[var(--text-tertiary)] group-hover:text-[var(--text-primary)] transition-colors flex-shrink-0 ml-2" />
+                            <ExternalLink
+                              className="w-3.5 h-3.5 text-[#6C6A65] group-hover:text-[#F2F0EA] transition-colors flex-shrink-0"
+                              strokeWidth={1.6}
+                            />
                           </div>
                           {resource.description && (
-                            <p className="text-[11px] text-[var(--text-secondary)] pl-6 leading-relaxed">
+                            <p className="text-[12px] text-[#9B9993] pl-[26px] leading-relaxed">
                               {resource.description}
                             </p>
                           )}
@@ -217,34 +244,34 @@ export default function NodeDetailPanel({ node, stage, roadmapId, onClose, onMar
                       );
                     })}
                   </div>
-                </div>
+                </section>
               )}
 
-              {/* What to Practice */}
+              {/* Practice Challenge */}
               {node.practice && (
-                <div className="mb-6">
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-tertiary)] mb-2 flex items-center gap-1.5">
-                    <Dumbbell className="w-3.5 h-3.5 text-emerald-400" />
+                <section className="mb-7">
+                  <h3 className="font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[#6C6A65] mb-3 flex items-center gap-2">
+                    <Dumbbell className="w-3.5 h-3.5 text-[#10B981]" strokeWidth={1.6} />
                     What to Practice
                   </h3>
-                  <div className="p-4 rounded-[var(--radius-md)] bg-[var(--bg-tertiary)] border border-[var(--border-subtle)]">
-                    <p className="text-xs text-[var(--text-secondary)] leading-relaxed">
+                  <div className="p-4 rounded-r-md bg-[#15171A] border border-[#262930] border-l-2 border-l-[#10B981]">
+                    <p className="text-[13px] text-[#9B9993] leading-relaxed">
                       {node.practice}
                     </p>
                   </div>
-                </div>
+                </section>
               )}
 
               {/* Mastery Checklist */}
               {Array.isArray(node.checklist) && node.checklist.length > 0 && (
-                <div className="mb-6">
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-tertiary)] mb-2.5 flex items-center justify-between">
-                    <span className="flex items-center gap-1.5">
-                      <Target className="w-3.5 h-3.5 text-amber-400" />
+                <section className="mb-7">
+                  <h3 className="font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[#6C6A65] mb-3 flex items-center justify-between">
+                    <span className="flex items-center gap-2">
+                      <Icon.Target className="w-3.5 h-3.5 text-[#9B9993]" />
                       Mastery Checklist
                     </span>
-                    <span className="text-[11px] font-mono text-[var(--text-tertiary)]">
-                      {Object.values(checkedChecklist).filter(Boolean).length} / {node.checklist.length} done
+                    <span className="tabular-nums text-[#9B9993]">
+                      {completedChecks} / {node.checklist.length} done
                     </span>
                   </h3>
                   <div className="space-y-2">
@@ -255,18 +282,22 @@ export default function NodeDetailPanel({ node, stage, roadmapId, onClose, onMar
                           key={i}
                           type="button"
                           onClick={() => toggleChecklist(i)}
-                          className="w-full flex items-start gap-3 p-2.5 rounded-[var(--radius-md)] bg-[var(--bg-tertiary)]/50 border border-[var(--border-subtle)] hover:border-[var(--border-medium)] transition-colors text-left cursor-pointer group"
+                          className="w-full flex items-start gap-3 px-3.5 py-2.5 rounded-md bg-[#15171A] border border-[#262930] hover:border-[#363A44] transition-colors text-left cursor-pointer group"
                         >
-                          {isDone ? (
-                            <CheckSquare className="w-4 h-4 text-emerald-400 mt-0.5 flex-shrink-0" />
-                          ) : (
-                            <Square className="w-4 h-4 text-[var(--text-tertiary)] group-hover:text-[var(--text-secondary)] mt-0.5 flex-shrink-0" />
-                          )}
                           <span
-                            className={`text-xs leading-relaxed transition-colors ${
+                            className={`w-4 h-4 rounded-[3px] border mt-0.5 flex items-center justify-center flex-shrink-0 transition-colors ${
                               isDone
-                                ? "line-through text-[var(--text-tertiary)]"
-                                : "text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]"
+                                ? "bg-[#10B981] border-[#10B981] text-[#0E0F11]"
+                                : "bg-[#0E0F11] border-[#363A44] group-hover:border-[#9B9993]"
+                            }`}
+                          >
+                            {isDone && <Icon.Check className="w-3 h-3" />}
+                          </span>
+                          <span
+                            className={`text-[13px] leading-relaxed transition-colors ${
+                              isDone
+                                ? "line-through text-[#6C6A65]"
+                                : "text-[#F2F0EA]"
                             }`}
                           >
                             {task}
@@ -275,55 +306,56 @@ export default function NodeDetailPanel({ node, stage, roadmapId, onClose, onMar
                       );
                     })}
                   </div>
-                </div>
+                </section>
               )}
 
               {/* Prerequisites */}
               {Array.isArray(node.prerequisites) && node.prerequisites.length > 0 && (
-                <div className="mb-6">
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-tertiary)] mb-2">
+                <section className="mb-4">
+                  <h3 className="font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[#6C6A65] mb-2.5">
                     Prerequisites
                   </h3>
-                  <div className="space-y-1.5">
+                  <div className="flex flex-wrap gap-2">
                     {node.prerequisites.map((prereqId) => (
                       <div
                         key={prereqId}
-                        className="flex items-center gap-2 text-xs text-[var(--text-secondary)]"
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] bg-[#15171A] border border-[#262930] font-mono-tech text-[11px] text-[#9B9993]"
                       >
-                        <Check className="w-3.5 h-3.5 text-emerald-400" />
+                        <Icon.Check className="w-3 h-3 text-[#10B981]" />
                         <span>{prereqId.replace("node-", "Level #")}</span>
                       </div>
                     ))}
                   </div>
-                </div>
+                </section>
               )}
             </div>
 
             {/* Bottom Sticky Action Bar */}
-            <div className="sticky bottom-0 p-5 bg-[var(--bg-secondary)] border-t border-[var(--border-subtle)] shadow-[0_-4px_16px_rgba(0,0,0,0.4)] space-y-2.5">
+            <div className="sticky bottom-0 p-5 bg-[#121418] border-t border-[#262930] space-y-2.5">
               {roadmapId && (
                 <Link
                   href={`/dashboard/mentor?roadmapId=${encodeURIComponent(roadmapId)}&nodeId=${encodeURIComponent(node.id)}`}
                   className="block"
                 >
                   <Button variant="secondary" size="md" className="w-full">
-                    <BotMessageSquare className="w-4 h-4 text-[var(--accent-primary)]" />
+                    <Icon.Mentor className="w-4 h-4 text-[#E05A3A]" />
                     Ask AI Mentor about this level
                   </Button>
                 </Link>
               )}
               {isCompleted ? (
                 <Button variant="success" size="lg" className="w-full" disabled>
-                  <Check className="w-4 h-4 mr-1" />
+                  <Icon.Check className="w-4 h-4" />
                   Level Completed
                 </Button>
               ) : isLocked ? (
                 <Button variant="secondary" size="lg" className="w-full" disabled>
-                  <Lock className="w-4 h-4 mr-1" />
+                  <Lock className="w-4 h-4" strokeWidth={1.6} />
                   Complete Prerequisites to Unlock
                 </Button>
               ) : (
                 <Button
+                  variant="primary"
                   size="lg"
                   className="w-full"
                   onClick={() => {
@@ -331,15 +363,14 @@ export default function NodeDetailPanel({ node, stage, roadmapId, onClose, onMar
                     if (onClose) onClose();
                   }}
                 >
-                  <Check className="w-4 h-4 mr-1" />
+                  <Icon.Check className="w-4 h-4" />
                   Mark Level Completed & Unlock Next
                 </Button>
               )}
             </div>
-          </motion.div>
+          </motion.aside>
         </>
       )}
     </AnimatePresence>
   );
 }
-

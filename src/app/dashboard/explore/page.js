@@ -3,22 +3,10 @@
 import { useState, useEffect, useMemo } from "react";
 import { motion, AnimatePresence } from "motion/react";
 import Link from "next/link";
-import {
-  Search,
-  Compass,
-  Star,
-  BookOpen,
-  Clock,
-  Plus,
-  Check,
-  TrendingUp,
-  ArrowRight,
-  Filter,
-  CheckCircle2,
-  Layers,
-} from "lucide-react";
+import { Loader2, X } from "lucide-react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import Button from "@/components/ui/Button";
+import { Icon } from "@/components/ui/EditorialIcons";
 import { useAuth } from "@/lib/supabase/auth-context";
 import { useRoadmaps } from "@/lib/supabase/roadmap-context";
 
@@ -34,11 +22,10 @@ export default function ExplorePage() {
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedLevel, setSelectedLevel] = useState("all");
-  const [sortBy, setSortBy] = useState("popular"); // 'popular' | 'newest' | 'topics'
+  const [sortBy, setSortBy] = useState("popular");
   const [cloningId, setCloningId] = useState(null);
   const [toastMessage, setToastMessage] = useState(null);
 
-  // Load explore roadmaps on mount
   useEffect(() => {
     let isMounted = true;
     async function loadExplore() {
@@ -61,7 +48,6 @@ export default function ExplorePage() {
     };
   }, [fetchExploreRoadmaps]);
 
-  // Set of roadmap IDs already in the user's personal library (or cloned from)
   const existingLibraryIds = useMemo(() => {
     const ids = new Set();
     for (const r of userRoadmaps) {
@@ -71,21 +57,17 @@ export default function ExplorePage() {
     return ids;
   }, [userRoadmaps]);
 
-  // Filter and sort roadmaps
   const filteredRoadmaps = useMemo(() => {
     return exploreRoadmaps
       .filter((r) => {
+        const q = searchQuery.toLowerCase();
         const matchesSearch =
-          r.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          r.title.toLowerCase().includes(q) ||
           (r.shortDescription || r.description || "")
             .toLowerCase()
-            .includes(searchQuery.toLowerCase()) ||
-          (r.creator?.username || "")
-            .toLowerCase()
-            .includes(searchQuery.toLowerCase()) ||
-          (r.creator?.fullName || "")
-            .toLowerCase()
-            .includes(searchQuery.toLowerCase());
+            .includes(q) ||
+          (r.creator?.username || "").toLowerCase().includes(q) ||
+          (r.creator?.fullName || "").toLowerCase().includes(q);
 
         const matchesLevel =
           selectedLevel === "all" ||
@@ -107,7 +89,6 @@ export default function ExplorePage() {
       });
   }, [exploreRoadmaps, searchQuery, selectedLevel, sortBy]);
 
-  // Handle cloning to My Roadmaps
   const handleAddToMyRoadmaps = async (roadmap) => {
     if (!user) {
       alert("Please sign in to add roadmaps to your library!");
@@ -118,7 +99,6 @@ export default function ExplorePage() {
     try {
       await cloneRoadmapToMyRoadmaps(roadmap);
 
-      // Increment star count in local explore list for immediate visual delight
       setExploreRoadmaps((prev) =>
         prev.map((r) =>
           r.id === roadmap.id
@@ -128,7 +108,7 @@ export default function ExplorePage() {
       );
 
       setToastMessage({
-        title: `Added "${roadmap.title}" to My Roadmaps!`,
+        title: `Added "${roadmap.title}" to My Roadmaps`,
         detail: "Awarded 1 community star to the creator.",
       });
 
@@ -149,124 +129,144 @@ export default function ExplorePage() {
     { id: "advanced", label: "Advanced" },
   ];
 
-  // Top 3 community trending roadmaps
   const trendingRoadmaps = useMemo(() => {
     return [...exploreRoadmaps]
       .sort((a, b) => (b.starsCount || 0) - (a.starsCount || 0))
       .slice(0, 3);
   }, [exploreRoadmaps]);
 
+  const hasActiveFilters = Boolean(searchQuery) || selectedLevel !== "all";
+
   return (
     <DashboardLayout>
-      <div className="max-w-6xl mx-auto px-4 lg:px-8 py-8">
-        {/* Floating Toast Notification */}
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 lg:py-10 space-y-6">
+        {/* Floating Clone Toast Notification */}
         <AnimatePresence>
           {toastMessage && (
             <motion.div
-              initial={{ opacity: 0, y: -20, scale: 0.95 }}
+              initial={{ opacity: 0, y: -16, scale: 0.97 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -20, scale: 0.95 }}
-              className="fixed top-6 right-6 z-50 p-4 rounded-[var(--radius-lg)] bg-[var(--bg-secondary)] border border-[var(--accent-primary)] shadow-[var(--shadow-elevated)] flex items-start gap-3 max-w-sm"
+              exit={{ opacity: 0, y: -16, scale: 0.97 }}
+              transition={{ duration: 0.18 }}
+              role="status"
+              aria-live="polite"
+              className="fixed top-6 right-6 z-50 w-[calc(100%-3rem)] max-w-sm rounded-lg bg-[#15171A] border border-[#262930] overflow-hidden shadow-2xl shadow-black/50"
             >
-              <div className="w-8 h-8 rounded-full bg-[var(--accent-primary)] text-neutral-950 flex items-center justify-center flex-shrink-0 shadow-sm">
-                <Star className="w-4 h-4 fill-neutral-950 text-neutral-950" />
-              </div>
-              <div>
-                <p className="text-sm font-bold text-[var(--text-primary)]">
-                  {toastMessage.title}
-                </p>
-                <p className="text-xs text-[var(--text-secondary)] mt-0.5">
-                  {toastMessage.detail}
-                </p>
-                <Link
-                  href="/dashboard/roadmaps"
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-primary)] hover:underline mt-2"
+              <div className="h-[2px] w-full bg-[#E05A3A]" />
+              <div className="p-4 flex items-start gap-3">
+                <div className="w-8 h-8 rounded-md bg-[#D4A14A]/12 border border-[#D4A14A]/30 text-[#D4A14A] flex items-center justify-center shrink-0">
+                  <Icon.Star className="w-4 h-4" filled />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-[13.5px] font-semibold text-[#F2F0EA] leading-snug">
+                    {toastMessage.title}
+                  </p>
+                  <p className="text-[12px] text-[#9B9993] mt-0.5">
+                    {toastMessage.detail}
+                  </p>
+                  <Link
+                    href="/dashboard/roadmaps"
+                    className="inline-flex items-center gap-1 text-[12px] font-medium text-[#E05A3A] hover:underline mt-2"
+                  >
+                    View in My Roadmaps
+                    <Icon.ArrowRight className="w-3 h-3" />
+                  </Link>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setToastMessage(null)}
+                  aria-label="Dismiss notification"
+                  className="p-1 rounded-sm text-[#6C6A65] hover:text-[#F2F0EA] hover:bg-[#1C1F24] transition-colors cursor-pointer shrink-0"
                 >
-                  View in My Roadmaps →
-                </Link>
+                  <X className="w-3.5 h-3.5" />
+                </button>
               </div>
             </motion.div>
           )}
         </AnimatePresence>
 
         {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8">
-          <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--accent-muted)] border border-[var(--accent-primary)]/20 text-xs font-semibold text-[var(--accent-primary)] mb-2.5">
-              <Compass className="w-3.5 h-3.5" />
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="max-w-2xl">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-sm bg-[#E05A3A]/12 border border-[#E05A3A]/30 font-mono-tech text-[11px] text-[#E05A3A] mb-2">
+              <Icon.Explore className="w-3.5 h-3.5" />
               Community Skill Catalog
             </div>
-            <h1 className="font-display text-3xl lg:text-4xl font-bold text-[var(--text-primary)]">
+            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#F2F0EA]">
               Explore Roadmaps
             </h1>
-            <p className="text-sm text-[var(--text-secondary)] mt-1.5 max-w-xl">
+            <p className="text-[13.5px] text-[#9B9993] mt-1 leading-relaxed">
               Discover verified skill architectures created by community learners. Add any roadmap directly to your personal library and start mastering skills.
             </p>
           </div>
 
-          <Link href="/dashboard/create">
+          <Link href="/dashboard/create" className="shrink-0">
             <Button size="md" variant="secondary">
-              <Plus className="w-4 h-4 mr-1" />
+              <Icon.Plus className="w-4 h-4 text-[#E05A3A]" />
               Generate Your Own Path
             </Button>
           </Link>
         </div>
 
-        {/* Featured / Most Popular Highlight Banner */}
+        {/* Featured Container: MOST POPULAR SKILL PATHS */}
         {trendingRoadmaps.length > 0 && !searchQuery && selectedLevel === "all" && (
-          <div className="mb-10 p-5 lg:p-6 rounded-[var(--radius-xl)] bg-gradient-to-r from-amber-500/10 via-[var(--bg-secondary)] to-[var(--bg-secondary)] border border-[var(--accent-primary)]/30">
-            <div className="flex items-center gap-2 mb-4">
-              <TrendingUp className="w-4 h-4 text-[var(--accent-primary)]" />
-              <span className="text-xs font-bold uppercase tracking-wider text-[var(--accent-primary)]">
-                Most Popular Skill Paths
-              </span>
+          <div className="p-5 rounded-lg bg-[#15171A] border border-[#262930] space-y-4">
+            <div className="flex items-center gap-2 font-mono-tech text-[11px] tracking-wider text-[#E05A3A] uppercase">
+              <Icon.Trend className="w-4 h-4" />
+              Most Popular Skill Paths
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {trendingRoadmaps.map((r, i) => {
                 const isAlreadyInLib = existingLibraryIds.has(r.id);
+                const isCloning = cloningId === r.id;
                 return (
                   <div
                     key={r.id}
-                    className="p-4 rounded-[var(--radius-lg)] bg-[var(--bg-tertiary)]/70 border border-[var(--border-subtle)] hover:border-[var(--accent-primary)]/40 transition-colors flex flex-col justify-between"
+                    className="p-4 rounded-md bg-[#121418] border border-[#262930] hover:border-[#363A44] transition-colors flex flex-col justify-between space-y-3"
                   >
                     <div>
-                      <div className="flex items-center justify-between mb-2">
-                        <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[var(--accent-primary)]/10 text-[var(--accent-primary)] border border-[var(--accent-primary)]/20">
-                          #{i + 1} Trending
+                      <div className="flex items-center justify-between gap-2 mb-2">
+                        <span className="font-mono-tech text-[10px] px-2 py-0.5 rounded-sm bg-[#1C1F24] border border-[#262930] text-[#E05A3A]">
+                          #{i + 1} TRENDING
                         </span>
-                        <div className="flex items-center gap-1 text-xs font-bold text-amber-400">
-                          <Star className="w-3.5 h-3.5 fill-amber-400" />
-                          <span>{r.starsCount || 0}</span>
-                        </div>
+                        <span className="inline-flex items-center gap-1 font-mono-tech text-[11px] text-[#D4A14A]">
+                          <Icon.Star className="w-3 h-3" filled />
+                          {r.starsCount || 0}
+                        </span>
                       </div>
                       <Link href={`/roadmap/${r.id}`}>
-                        <h4 className="font-display text-sm font-bold text-[var(--text-primary)] hover:text-[var(--accent-primary)] transition-colors line-clamp-1 mb-1">
+                        <h3 className="text-[14.5px] font-semibold text-[#F2F0EA] hover:text-[#E05A3A] transition-colors line-clamp-1">
                           {r.title}
-                        </h4>
+                        </h3>
                       </Link>
-                      <p className="text-xs text-[var(--text-secondary)] line-clamp-2 mb-3">
+                      <p className="text-[12.5px] text-[#9B9993] line-clamp-2 mt-1 leading-relaxed">
                         {r.shortDescription || r.description}
                       </p>
                     </div>
-
-                    <div className="pt-2 border-t border-[var(--border-subtle)] flex items-center justify-between text-xs">
-                      <span className="text-[var(--text-tertiary)]">
+                    <div className="pt-2.5 border-t border-[#262930] flex items-center justify-between font-mono-tech text-[11px]">
+                      <span className="text-[#6C6A65]">
                         {r.totalCount || 0} topics
                       </span>
                       {isAlreadyInLib ? (
-                        <span className="text-[11px] font-semibold text-emerald-400 flex items-center gap-1">
-                          <Check className="w-3 h-3" />
-                          In Library
+                        <span className="inline-flex items-center gap-1 text-[#10B981]">
+                          <Icon.Check className="w-3 h-3" /> In Library
                         </span>
                       ) : (
                         <button
                           type="button"
                           onClick={() => handleAddToMyRoadmaps(r)}
-                          disabled={cloningId === r.id}
-                          className="text-[11px] font-semibold text-[var(--accent-primary)] hover:underline flex items-center gap-0.5 cursor-pointer"
+                          disabled={isCloning}
+                          className="inline-flex items-center gap-1 text-[#E05A3A] hover:underline disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
                         >
-                          + Add to Library
+                          {isCloning ? (
+                            <>
+                              <Loader2 className="w-3 h-3 animate-spin" />
+                              Adding...
+                            </>
+                          ) : (
+                            "+ Add to Library"
+                          )}
                         </button>
                       )}
                     </div>
@@ -278,31 +278,29 @@ export default function ExplorePage() {
         )}
 
         {/* Search, Filter & Sort Controls */}
-        <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 mb-8 bg-[var(--bg-secondary)] border border-[var(--border-subtle)] p-3.5 rounded-[var(--radius-lg)]">
-          {/* Search bar */}
+        <div className="p-2.5 rounded-lg bg-[#15171A] border border-[#262930] flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
           <div className="relative flex-1">
-            <Search className="w-4 h-4 text-[var(--text-tertiary)] absolute left-3.5 top-3" />
+            <Icon.Search className="w-4 h-4 text-[#6C6A65] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               placeholder="Search community roadmaps by skill, keywords, or creator..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 bg-[var(--bg-tertiary)] border border-[var(--border-subtle)] rounded-[var(--radius-md)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none focus:border-[var(--accent-primary)] transition-colors"
+              className="w-full pl-9 pr-3 py-2 rounded-md bg-[#0E0F11] border border-[#262930] focus:border-[#E05A3A] outline-none text-[13px] text-[#F2F0EA] placeholder:text-[#6C6A65] transition-colors"
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            {/* Level filters */}
-            <div className="flex items-center gap-1 p-1 bg-[var(--bg-tertiary)] rounded-[var(--radius-md)] border border-[var(--border-subtle)]">
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center gap-1 overflow-x-auto">
               {levelOptions.map((level) => (
                 <button
                   key={level.id}
                   type="button"
                   onClick={() => setSelectedLevel(level.id)}
-                  className={`px-3 py-1 rounded-[var(--radius-sm)] text-xs font-semibold transition-all cursor-pointer ${
+                  className={`px-3 py-1.5 rounded-md text-[12px] whitespace-nowrap transition-colors cursor-pointer ${
                     selectedLevel === level.id
-                      ? "bg-[var(--accent-primary)] text-neutral-950 shadow-sm"
-                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                      ? "bg-[#E05A3A] text-[#0E0F11] font-semibold"
+                      : "text-[#9B9993] hover:text-[#F2F0EA] hover:bg-[#1C1F24] font-medium"
                   }`}
                 >
                   {level.label}
@@ -310,11 +308,11 @@ export default function ExplorePage() {
               ))}
             </div>
 
-            {/* Sort Dropdown */}
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
-              className="px-3 py-1.5 bg-[var(--bg-tertiary)] border border-[var(--border-subtle)] rounded-[var(--radius-md)] text-xs font-semibold text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-primary)] cursor-pointer"
+              aria-label="Sort community roadmaps"
+              className="px-3 py-1.5 rounded-md bg-[#0E0F11] border border-[#262930] focus:border-[#E05A3A] text-[12px] text-[#F2F0EA] outline-none cursor-pointer"
             >
               <option value="popular">Most Popular</option>
               <option value="newest">Newest First</option>
@@ -329,14 +327,39 @@ export default function ExplorePage() {
             {[1, 2, 3, 4, 5, 6].map((n) => (
               <div
                 key={n}
-                className="h-64 rounded-[var(--radius-lg)] bg-[var(--bg-secondary)] border border-[var(--border-subtle)] animate-pulse p-6"
-              />
+                className="bg-[#15171A] border border-[#262930] rounded-lg overflow-hidden animate-pulse flex flex-col justify-between"
+              >
+                <div className="h-[2px] w-full bg-[#262930]" />
+                <div className="p-5 space-y-4">
+                  <div className="flex items-center justify-between">
+                    <div className="h-4 w-16 rounded-sm bg-[#1C1F24]" />
+                    <div className="h-4 w-12 rounded-sm bg-[#1C1F24]" />
+                  </div>
+                  <div className="space-y-2">
+                    <div className="h-5 w-3/4 rounded-sm bg-[#1C1F24]" />
+                    <div className="h-3.5 w-full rounded-sm bg-[#1C1F24]" />
+                    <div className="h-3.5 w-2/3 rounded-sm bg-[#1C1F24]" />
+                  </div>
+                  <div className="flex items-center gap-4 pt-1">
+                    <div className="h-3 w-16 rounded-sm bg-[#1C1F24]" />
+                    <div className="h-3 w-16 rounded-sm bg-[#1C1F24]" />
+                  </div>
+                </div>
+                <div className="px-5 py-3.5 border-t border-[#262930] bg-[#121418]/40 flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <div className="w-6 h-6 rounded-full bg-[#1C1F24]" />
+                    <div className="h-3 w-20 rounded-sm bg-[#1C1F24]" />
+                  </div>
+                  <div className="h-7 w-24 rounded-md bg-[#1C1F24]" />
+                </div>
+              </div>
             ))}
           </div>
         ) : filteredRoadmaps.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {filteredRoadmaps.map((roadmap, index) => {
               const isAlreadyInLib = existingLibraryIds.has(roadmap.id);
+              const isCloning = cloningId === roadmap.id;
               const isOwner = user && roadmap.userId === user.id;
               const creatorName =
                 roadmap.creator?.fullName ||
@@ -347,88 +370,86 @@ export default function ExplorePage() {
               return (
                 <motion.div
                   key={roadmap.id}
-                  initial={{ opacity: 0, y: 15 }}
+                  initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: index * 0.04, duration: 0.3 }}
-                  className="group rounded-[var(--radius-lg)] bg-[var(--bg-secondary)] border border-[var(--border-subtle)] hover:border-[var(--border-medium)] hover:shadow-[var(--shadow-elevated)] transition-all duration-300 flex flex-col justify-between overflow-hidden"
+                  transition={{ delay: index * 0.03, duration: 0.3 }}
+                  className="bg-[#15171A] border border-[#262930] hover:border-[#363A44] rounded-lg overflow-hidden transition-colors flex flex-col justify-between"
                 >
                   <div>
-                    {/* Top Accent bar */}
-                    <div
-                      className="h-[3px] transition-all duration-300 group-hover:h-[4px]"
-                      style={{
-                        background:
-                          "linear-gradient(90deg, var(--accent-primary), var(--accent-secondary))",
-                      }}
-                    />
+                    <div className="h-[2px] w-full bg-[#E05A3A]" />
 
-                    <div className="p-5">
-                      {/* Meta badges row */}
-                      <div className="flex items-center justify-between gap-2 mb-3">
-                        <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[var(--bg-tertiary)] text-[var(--text-secondary)] border border-[var(--border-subtle)]">
-                          {roadmap.level || "Beginner"}
-                        </span>
-
-                        <div className="flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/20 text-xs font-bold text-amber-400">
-                          <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                          <span>{roadmap.starsCount || 0}</span>
+                    <div className="p-5 space-y-4">
+                      <div>
+                        <div className="flex items-center justify-between gap-2 mb-3">
+                          <span className="font-mono-tech text-[10px] uppercase px-2 py-0.5 rounded-sm bg-[#1C1F24] border border-[#262930] text-[#9B9993]">
+                            {roadmap.level || "Beginner"}
+                          </span>
+                          <span className="inline-flex items-center gap-1 font-mono-tech text-[11px] px-2 py-0.5 rounded-sm bg-[#D4A14A]/10 border border-[#D4A14A]/30 text-[#D4A14A]">
+                            <Icon.Star className="w-3 h-3" filled />
+                            {roadmap.starsCount || 0}
+                          </span>
                         </div>
+
+                        <Link href={`/roadmap/${roadmap.id}`}>
+                          <h3 className="text-[15.5px] font-semibold text-[#F2F0EA] hover:text-[#E05A3A] transition-colors line-clamp-1 mb-1.5">
+                            {roadmap.title}
+                          </h3>
+                        </Link>
+                        <p className="text-[13px] text-[#9B9993] line-clamp-2 leading-relaxed">
+                          {roadmap.shortDescription || roadmap.description}
+                        </p>
                       </div>
 
-                      {/* Title & Description */}
-                      <Link href={`/roadmap/${roadmap.id}`}>
-                        <h3 className="font-display text-lg font-bold text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] transition-colors line-clamp-1 mb-2">
-                          {roadmap.title}
-                        </h3>
-                      </Link>
-                      <p className="text-xs text-[var(--text-secondary)] line-clamp-2 leading-relaxed mb-4">
-                        {roadmap.shortDescription || roadmap.description}
-                      </p>
-
-                      {/* Key stats row */}
-                      <div className="flex items-center gap-4 text-xs text-[var(--text-tertiary)] pt-3 border-t border-[var(--border-subtle)]">
-                        <div className="flex items-center gap-1.5">
-                          <BookOpen className="w-3.5 h-3.5 text-[var(--accent-primary)]" />
-                          <span>{roadmap.totalCount || 0} Topics</span>
-                        </div>
-                        <div className="flex items-center gap-1.5">
-                          <Clock className="w-3.5 h-3.5 text-amber-400" />
-                          <span>~{roadmap.estimatedWeeks || 4} Weeks</span>
-                        </div>
+                      <div className="flex items-center gap-4 font-mono-tech text-[11px] text-[#6C6A65]">
+                        <span className="inline-flex items-center gap-1">
+                          <Icon.Book className="w-3.5 h-3.5" />
+                          {roadmap.totalCount || 0} Topics
+                        </span>
+                        <span className="inline-flex items-center gap-1">
+                          <Icon.Clock className="w-3.5 h-3.5" />~
+                          {roadmap.estimatedWeeks || 4} weeks
+                        </span>
                       </div>
                     </div>
                   </div>
 
-                  {/* Card Footer: Creator info + Action */}
-                  <div className="p-4 bg-[var(--bg-tertiary)]/40 border-t border-[var(--border-subtle)] flex items-center justify-between gap-3">
-                    {/* Creator avatar & username */}
+                  {/* Card Footer */}
+                  <div className="px-5 py-3.5 border-t border-[#262930] bg-[#121418]/40 flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">
-                      <div className="w-6 h-6 rounded-full bg-[var(--accent-primary)] flex items-center justify-center text-[11px] font-bold text-neutral-950 flex-shrink-0">
+                      <div className="w-6 h-6 rounded-full bg-[#E05A3A] text-[#0E0F11] text-[11px] font-bold flex items-center justify-center shrink-0">
                         {creatorInitial}
                       </div>
-                      <span className="text-xs text-[var(--text-secondary)] truncate">
+                      <span className="text-[12px] text-[#9B9993] truncate">
                         {isOwner ? "You (Creator)" : creatorName}
                       </span>
                     </div>
 
-                    {/* Add to My Roadmaps CTA */}
                     {isAlreadyInLib ? (
-                      <Link href={`/roadmap/${roadmap.id}`}>
-                        <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-[var(--radius-md)] text-xs font-semibold bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 hover:bg-emerald-500/20 transition-colors">
-                          <Check className="w-3.5 h-3.5" />
-                          In Library
-                        </span>
+                      <Link
+                        href={`/roadmap/${roadmap.id}`}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11.5px] font-medium border bg-[#10B981]/12 border-[#10B981]/30 text-[#10B981] hover:bg-[#10B981]/20 transition-colors shrink-0"
+                      >
+                        <Icon.Check className="w-3 h-3" /> In Library
                       </Link>
                     ) : (
-                      <Button
-                        size="sm"
-                        variant="primary"
+                      <button
+                        type="button"
                         onClick={() => handleAddToMyRoadmaps(roadmap)}
-                        disabled={cloningId === roadmap.id}
+                        disabled={isCloning}
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11.5px] font-medium border bg-[#1C1F24] border-[#363A44] text-[#F2F0EA] hover:border-[#E05A3A] hover:text-[#E05A3A] disabled:opacity-60 disabled:cursor-not-allowed transition-colors cursor-pointer shrink-0"
                       >
-                        <Plus className="w-3.5 h-3.5 mr-1" />
-                        {cloningId === roadmap.id ? "Adding..." : "Add to Mine"}
-                      </Button>
+                        {isCloning ? (
+                          <>
+                            <Loader2 className="w-3 h-3 animate-spin" />
+                            Adding...
+                          </>
+                        ) : (
+                          <>
+                            <Icon.Plus className="w-3 h-3" />
+                            Add to Library
+                          </>
+                        )}
+                      </button>
                     )}
                   </div>
                 </motion.div>
@@ -436,28 +457,36 @@ export default function ExplorePage() {
             })}
           </div>
         ) : (
-          <div className="rounded-[var(--radius-xl)] bg-[var(--bg-secondary)] border border-[var(--border-subtle)] p-12 text-center">
-            <Compass className="w-10 h-10 text-[var(--accent-primary)] mx-auto mb-3" />
-            <h3 className="font-display text-xl font-bold text-[var(--text-primary)] mb-2">
+          <div className="rounded-lg bg-[#15171A] border border-[#262930] p-12 text-center">
+            <div className="w-11 h-11 mx-auto rounded-md bg-[#E05A3A]/12 border border-[#E05A3A]/30 flex items-center justify-center mb-4">
+              <Icon.Explore className="w-5 h-5 text-[#E05A3A]" />
+            </div>
+            <h3 className="text-lg sm:text-xl font-semibold text-[#F2F0EA] mb-2">
               No roadmaps found
             </h3>
-            <p className="text-sm text-[var(--text-secondary)] max-w-md mx-auto mb-6">
-              No public roadmaps matched &ldquo;{searchQuery}&rdquo;. Try another search term or filter, or be the first to generate one!
+            <p className="text-[13.5px] text-[#9B9993] max-w-md mx-auto mb-6 leading-relaxed">
+              {searchQuery
+                ? `No public roadmaps matched "${searchQuery}". Try another search term or filter, or generate a custom path.`
+                : hasActiveFilters
+                ? "No public roadmaps match the selected level filter. Try switching filters or generate your own path."
+                : "No community roadmaps have been shared yet. Be the first to create and share one!"}
             </p>
-            <div className="flex items-center justify-center gap-3">
-              <Button
-                variant="secondary"
-                size="md"
-                onClick={() => {
-                  setSearchQuery("");
-                  setSelectedLevel("all");
-                }}
-              >
-                Clear Filters
-              </Button>
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              {hasActiveFilters && (
+                <Button
+                  variant="secondary"
+                  size="md"
+                  onClick={() => {
+                    setSearchQuery("");
+                    setSelectedLevel("all");
+                  }}
+                >
+                  Clear Filters
+                </Button>
+              )}
               <Link href="/dashboard/create">
                 <Button size="md">
-                  <Plus className="w-4 h-4 mr-1" />
+                  <Icon.Plus className="w-4 h-4" />
                   Generate New Roadmap
                 </Button>
               </Link>

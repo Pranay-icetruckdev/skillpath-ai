@@ -17,7 +17,7 @@ export default function Input({
       {label && (
         <label
           htmlFor={id}
-          className="text-sm font-medium text-[var(--text-secondary)]"
+          className="font-mono-tech text-[11px] uppercase tracking-wider text-[#9B9993]"
         >
           {label}
         </label>
@@ -29,11 +29,11 @@ export default function Input({
         value={value}
         onChange={onChange}
         className={cn(
-          "w-full px-4 py-2.5 rounded-[var(--radius-md)]",
-          "bg-[var(--bg-tertiary)] border border-[var(--border-subtle)]",
-          "text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)]",
-          "focus:outline-none focus:border-[var(--accent-primary)] focus:ring-1 focus:ring-[var(--accent-primary)]",
-          "transition-all duration-200"
+          "w-full px-3.5 py-2.5 rounded-md",
+          "bg-[#15171A] border border-[#262930]",
+          "text-[14px] text-[#F2F0EA] placeholder:text-[#6C6A65]",
+          "focus:outline-none focus:border-[#E05A3A]",
+          "transition-colors duration-150"
         )}
         {...props}
       />

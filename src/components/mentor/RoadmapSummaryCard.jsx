@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import ProgressBar from "@/components/ui/ProgressBar";
 import Button from "@/components/ui/Button";
+import { Icon } from "@/components/ui/EditorialIcons";
 import { formatTime } from "@/lib/utils";
 
 export default function RoadmapSummaryCard({ data, onQuizClick }) {
@@ -21,16 +21,16 @@ export default function RoadmapSummaryCard({ data, onQuizClick }) {
   } = data;
 
   return (
-    <div className="rounded-[var(--radius-lg)] bg-[var(--bg-tertiary)] border border-[var(--border-subtle)] overflow-hidden">
-      <div className="h-[3px] bg-[var(--accent-primary)]" />
+    <div className="rounded-lg bg-[#15171A] border border-[#262930] overflow-hidden">
+      <div className="h-[2px] bg-[#E05A3A]" />
 
-      <div className="p-6 space-y-4">
-        {/* Title & Percentage */}
-        <div className="flex items-baseline justify-between gap-4">
-          <h3 className="font-display text-xl font-bold text-[var(--text-primary)]">
+      <div className="p-5 sm:p-6 space-y-4">
+        {/* Title & Completion Percentage */}
+        <div className="flex flex-wrap items-baseline justify-between gap-3">
+          <h3 className="text-[18px] font-bold tracking-tight text-[#F2F0EA]">
             {title}
           </h3>
-          <span className="font-display text-lg font-bold text-emerald-400 flex-shrink-0">
+          <span className="font-mono-tech text-[12.5px] font-semibold text-[#10B981] shrink-0">
             {progressPercent}% complete
           </span>
         </div>
@@ -38,33 +38,34 @@ export default function RoadmapSummaryCard({ data, onQuizClick }) {
         {/* Progress Bar */}
         <ProgressBar value={progressPercent} size="md" />
 
-        {/* Single-line summary stats */}
-        <p className="text-sm text-[var(--text-secondary)]">
+        {/* Single-line mono stats */}
+        <p className="font-mono-tech text-[11.5px] text-[#9B9993] leading-relaxed">
           {completedLevels} of {totalLevels} levels done
-          <span className="mx-2 text-[var(--text-tertiary)]">•</span>
+          <span className="mx-2 text-[#6C6A65]">•</span>
           {formatTime(timeInvestedMinutes)} invested
           {currentLevelTitle && (
             <>
-              <span className="mx-2 text-[var(--text-tertiary)]">•</span>
-              Current: <span className="text-[var(--text-primary)] font-medium">{currentLevelTitle}</span>
+              <span className="mx-2 text-[#6C6A65]">•</span>
+              Current:{" "}
+              <span className="text-[#F2F0EA]">{currentLevelTitle}</span>
             </>
           )}
         </p>
 
-        {/* Concise AI Insight */}
+        {/* AI Insight */}
         {insight && (
-          <p className="text-sm text-[var(--text-primary)] leading-relaxed">
+          <p className="text-[13.5px] text-[#F2F0EA] leading-relaxed">
             {insight}
           </p>
         )}
 
         {/* Actions */}
-        <div className="flex flex-wrap items-center gap-3 pt-1">
+        <div className="flex flex-wrap items-center gap-2.5 pt-1">
           {roadmapId && (
             <Link href={`/roadmap/${roadmapId}`}>
               <Button size="md">
                 Continue Roadmap
-                <ArrowRight className="w-4 h-4" />
+                <Icon.ArrowRight className="w-4 h-4" />
               </Button>
             </Link>
           )}

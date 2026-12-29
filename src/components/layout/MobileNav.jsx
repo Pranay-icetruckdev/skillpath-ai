@@ -3,35 +3,28 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
-import {
-  LayoutDashboard,
-  Map,
-  Plus,
-  Compass,
-  BotMessageSquare,
-  User,
-} from "lucide-react";
+import { Icon } from "@/components/ui/EditorialIcons";
 
 const navItems = [
-  { label: "Home", href: "/dashboard", icon: LayoutDashboard },
-  { label: "Roadmaps", href: "/dashboard/roadmaps", icon: Map },
-  { label: "Create", href: "/dashboard/create", icon: Plus, isCreate: true },
-  { label: "Explore", href: "/dashboard/explore", icon: Compass },
-  { label: "Mentor", href: "/dashboard/mentor", icon: BotMessageSquare },
-  { label: "Profile", href: "/dashboard/profile", icon: User },
+  { label: "Home", href: "/dashboard", icon: Icon.Dashboard },
+  { label: "Roadmaps", href: "/dashboard/roadmaps", icon: Icon.Roadmaps },
+  { label: "Create", href: "/dashboard/create", icon: Icon.Plus, isCreate: true },
+  { label: "Explore", href: "/dashboard/explore", icon: Icon.Explore },
+  { label: "Mentor", href: "/dashboard/mentor", icon: Icon.Mentor },
+  { label: "Profile", href: "/dashboard/profile", icon: Icon.Profile },
 ];
 
 export default function MobileNav() {
   const pathname = usePathname();
 
   return (
-    <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-[var(--bg-secondary)]/95 backdrop-blur-lg border-t border-[var(--border-subtle)]">
+    <nav className="lg:hidden fixed bottom-0 left-0 right-0 z-50 bg-[#121418]/95 backdrop-blur-lg border-t border-[#262930]">
       <div className="flex items-center justify-around px-2 py-2">
         {navItems.map((item) => {
-          const Icon = item.icon;
+          const IconComp = item.icon;
           const isActive =
             pathname === item.href ||
-            (item.href !== "/dashboard" && pathname.startsWith(item.href));
+            (item.href !== "/dashboard" && pathname?.startsWith(item.href));
 
           if (item.isCreate) {
             return (
@@ -40,10 +33,10 @@ export default function MobileNav() {
                 href={item.href}
                 className="flex flex-col items-center gap-0.5 -mt-5"
               >
-                <div className="w-12 h-12 rounded-full bg-[var(--accent-primary)] flex items-center justify-center">
-                  <Icon className="w-6 h-6 text-neutral-950" />
+                <div className="w-11 h-11 rounded-full bg-[#E05A3A] hover:bg-[#C94B2D] border border-[#0E0F11] flex items-center justify-center transition-colors">
+                  <IconComp className="w-5 h-5 text-[#0E0F11]" />
                 </div>
-                <span className="text-[10px] font-medium text-[var(--accent-primary)]">
+                <span className="font-mono-tech text-[10px] font-medium text-[#E05A3A]">
                   {item.label}
                 </span>
               </Link>
@@ -55,14 +48,16 @@ export default function MobileNav() {
               key={item.href}
               href={item.href}
               className={cn(
-                "flex flex-col items-center gap-0.5 py-1 px-3 rounded-lg transition-colors",
+                "flex flex-col items-center gap-0.5 py-1 px-2.5 rounded-md transition-colors",
                 isActive
-                  ? "text-[var(--accent-primary)]"
-                  : "text-[var(--text-tertiary)]"
+                  ? "text-[#E05A3A]"
+                  : "text-[#6C6A65] hover:text-[#9B9993]"
               )}
             >
-              <Icon className="w-5 h-5" />
-              <span className="text-[10px] font-medium">{item.label}</span>
+              <IconComp className="w-[18px] h-[18px]" />
+              <span className="font-mono-tech text-[10px] font-medium">
+                {item.label}
+              </span>
             </Link>
           );
         })}

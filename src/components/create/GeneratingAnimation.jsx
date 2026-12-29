@@ -3,16 +3,8 @@
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "motion/react";
-import {
-  Check,
-  Loader2,
-  Compass,
-  AlertCircle,
-  ArrowRight,
-  BookOpen,
-  Layers,
-} from "lucide-react";
 import Button from "@/components/ui/Button";
+import { Icon } from "@/components/ui/EditorialIcons";
 import { useAuth } from "@/lib/supabase/auth-context";
 import { useRoadmaps } from "@/lib/supabase/roadmap-context";
 
@@ -23,6 +15,23 @@ const generationPhases = [
   "Synthesizing levels, curated resources & practice challenges...",
   "Finalizing your custom learning journey...",
 ];
+
+function AlertTriangleIcon({ className = "w-4 h-4" }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      aria-hidden="true"
+    >
+      <circle cx="10" cy="10" r="7.5" />
+      <path d="M10 6.25V10.5" strokeLinecap="round" />
+      <circle cx="10" cy="13.5" r="0.75" fill="currentColor" />
+    </svg>
+  );
+}
 
 export default function GeneratingAnimation({ formData }) {
   const [currentStep, setCurrentStep] = useState(0);
@@ -48,8 +57,6 @@ export default function GeneratingAnimation({ formData }) {
     }, 1100);
 
     async function runGeneration() {
-      setErrorMessage("");
-
       try {
         const payload = {
           formData,
@@ -109,39 +116,40 @@ export default function GeneratingAnimation({ formData }) {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-[60vh] text-center px-4 max-w-lg mx-auto">
+    <div className="flex flex-col items-center justify-center min-h-[65vh] text-center px-6 py-12 max-w-xl mx-auto">
       <AnimatePresence mode="wait">
         {!isComplete ? (
           <motion.div
             key="generating"
-            initial={{ opacity: 0, scale: 0.95 }}
+            initial={{ opacity: 0, scale: 0.97 }}
             animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.95 }}
+            exit={{ opacity: 0, scale: 0.97 }}
+            transition={{ duration: 0.25 }}
             className="w-full space-y-8"
           >
-            {/* Animated icon */}
+            {/* Rotating Compass */}
             <motion.div
               animate={{ rotate: 360 }}
-              transition={{ duration: 4, repeat: Infinity, ease: "linear" }}
-              className="w-16 h-16 mx-auto rounded-full bg-[var(--accent-muted)] border border-[var(--accent-primary)]/30 flex items-center justify-center"
+              transition={{ duration: 6, repeat: Infinity, ease: "linear" }}
+              className="w-16 h-16 mx-auto rounded-full bg-[#15171A] border border-[#E05A3A]/50 flex items-center justify-center text-[#E05A3A]"
             >
-              <Compass className="w-8 h-8 text-[var(--accent-primary)]" />
+              <Icon.Explore className="w-7 h-7" />
             </motion.div>
 
-            <div>
-              <span className="text-xs font-semibold uppercase tracking-wider text-[var(--accent-secondary)] mb-1 block">
+            <div className="space-y-2">
+              <span className="font-mono-tech text-[10.5px] font-medium uppercase tracking-[0.14em] text-[#E05A3A] block">
                 AI Curriculum Engine
               </span>
-              <h2 className="font-display text-2xl font-bold text-[var(--text-primary)] mb-2">
+              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#F2F0EA]">
                 Crafting Your {formData?.skill || "Skill"} Roadmap
               </h2>
-              <p className="text-sm text-[var(--text-secondary)]">
-                Blending your chosen focus ({formData?.level}) with profile background
+              <p className="text-[13.5px] text-[#9B9993]">
+                Blending your chosen focus ({formData?.level || "custom"}) with profile background
               </p>
             </div>
 
-            {/* Step checklist */}
-            <div className="space-y-3 text-left max-w-sm mx-auto">
+            {/* 5-step checklist card */}
+            <div className="rounded-lg bg-[#15171A] border border-[#262930] p-5 space-y-3.5 text-left max-w-md mx-auto">
               {generationPhases.map((phase, i) => {
                 const isPhaseComplete = i < currentStep;
                 const isPhaseCurrent = i === currentStep;
@@ -149,31 +157,33 @@ export default function GeneratingAnimation({ formData }) {
                 return (
                   <motion.div
                     key={phase}
-                    initial={{ opacity: 0, x: -10 }}
+                    initial={{ opacity: 0, x: -8 }}
                     animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: i * 0.1 }}
+                    transition={{ delay: i * 0.08 }}
                     className="flex items-center gap-3"
                   >
-                    <div className="w-5 h-5 flex-shrink-0 flex items-center justify-center">
+                    <div className="w-5 h-5 shrink-0 flex items-center justify-center">
                       {isPhaseComplete ? (
-                        <div className="w-5 h-5 rounded-full bg-[var(--node-completed)] flex items-center justify-center">
-                          <Check className="w-3 h-3 text-white" />
+                        <div className="w-5 h-5 rounded-full bg-[#10B981] text-[#0E0F11] flex items-center justify-center">
+                          <Icon.Check className="w-3 h-3" />
                         </div>
                       ) : isPhaseCurrent ? (
-                        <Loader2 className="w-5 h-5 text-[var(--accent-primary)] animate-spin" />
+                        <div
+                          className="w-4 h-4 rounded-full border-2 border-[#262930] border-t-[#E05A3A] animate-spin"
+                          aria-label="In progress"
+                        />
                       ) : (
-                        <div className="w-2 h-2 rounded-full bg-[var(--border-subtle)]" />
+                        <div className="w-2 h-2 rounded-full bg-[#262930]" />
                       )}
                     </div>
                     <span
-                      className="text-xs font-medium"
-                      style={{
-                        color: isPhaseComplete
-                          ? "var(--node-completed)"
+                      className={`text-[12.5px] font-medium leading-snug ${
+                        isPhaseComplete
+                          ? "text-[#10B981]"
                           : isPhaseCurrent
-                          ? "var(--text-primary)"
-                          : "var(--text-tertiary)",
-                      }}
+                          ? "text-[#F2F0EA]"
+                          : "text-[#6C6A65]"
+                      }`}
                     >
                       {phase}
                     </span>
@@ -183,8 +193,11 @@ export default function GeneratingAnimation({ formData }) {
             </div>
 
             {errorMessage && (
-              <div className="p-3.5 rounded-[var(--radius-md)] bg-red-500/10 border border-red-500/20 text-red-400 text-xs flex items-center gap-2 text-left">
-                <AlertCircle className="w-4 h-4 flex-shrink-0" />
+              <div
+                role="alert"
+                className="p-3.5 rounded-md bg-[#D64545]/10 border border-[#D64545]/40 text-[#F2F0EA] text-[13px] flex items-start gap-2.5 text-left max-w-md mx-auto"
+              >
+                <AlertTriangleIcon className="w-4 h-4 text-[#D64545] shrink-0 mt-0.5" />
                 <span>{errorMessage}</span>
               </div>
             )}
@@ -192,58 +205,64 @@ export default function GeneratingAnimation({ formData }) {
         ) : (
           <motion.div
             key="complete"
-            initial={{ opacity: 0, scale: 0.9, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ duration: 0.5, ease: "easeOut" }}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35, ease: "easeOut" }}
             className="w-full space-y-6"
           >
-            {/* Success icon */}
+            {/* Success icon (flat, zero glow) */}
             <motion.div
-              initial={{ scale: 0 }}
+              initial={{ scale: 0.8 }}
               animate={{ scale: 1 }}
-              transition={{ type: "spring", stiffness: 200, delay: 0.15 }}
-              className="w-20 h-20 mx-auto rounded-full bg-[var(--node-completed)] flex items-center justify-center shadow-[var(--node-completed-glow)]"
+              transition={{ type: "spring", stiffness: 220, damping: 18 }}
+              className="w-16 h-16 mx-auto rounded-full bg-[#10B981] text-[#0E0F11] flex items-center justify-center"
             >
-              <Check className="w-10 h-10 text-white" />
+              <Icon.Check className="w-8 h-8" />
             </motion.div>
 
-            <div>
-              <span className="text-xs font-semibold uppercase tracking-wider text-[var(--node-completed)] mb-1 block">
+            <div className="space-y-2">
+              <span className="font-mono-tech text-[10.5px] font-medium uppercase tracking-[0.14em] text-[#10B981] block">
                 Progression System Ready
               </span>
-              <h2 className="font-display text-3xl font-bold text-[var(--text-primary)] mb-2">
-                {formData?.skill} Roadmap Created!
+              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#F2F0EA]">
+                {formData?.skill || "Custom"} Roadmap Created!
               </h2>
-              <p className="text-sm text-[var(--text-secondary)]">
+              <p className="text-[14px] text-[#9B9993]">
                 Structured into progressive stages with lessons, resources, and milestone checkpoints.
               </p>
             </div>
 
-            {/* Generated Stats Pill */}
+            {/* Completion stats card */}
             {summaryStats.levels > 0 && (
-              <div className="flex items-center justify-center gap-6 py-3 px-5 rounded-[var(--radius-lg)] bg-[var(--bg-secondary)] border border-[var(--border-subtle)] w-fit mx-auto text-xs">
-                <div className="flex items-center gap-1.5 text-[var(--text-secondary)]">
-                  <Layers className="w-4 h-4 text-[var(--accent-primary)]" />
-                  <span className="font-semibold text-[var(--text-primary)]">
+              <div className="flex items-center justify-center gap-6 py-3.5 px-6 rounded-lg bg-[#15171A] border border-[#262930] w-fit mx-auto text-[13px]">
+                <div className="flex items-center gap-2 text-[#9B9993]">
+                  <Icon.Layers className="w-4 h-4 text-[#E05A3A]" />
+                  <span className="font-mono-tech font-semibold text-[#F2F0EA]">
                     {summaryStats.stages}
-                  </span>{" "}
-                  Stages
+                  </span>
+                  <span>Stages</span>
                 </div>
-                <div className="w-px h-4 bg-[var(--border-subtle)]" />
-                <div className="flex items-center gap-1.5 text-[var(--text-secondary)]">
-                  <BookOpen className="w-4 h-4 text-emerald-400" />
-                  <span className="font-semibold text-[var(--text-primary)]">
+                <div className="w-px h-4 bg-[#262930]" />
+                <div className="flex items-center gap-2 text-[#9B9993]">
+                  <Icon.Book className="w-4 h-4 text-[#10B981]" />
+                  <span className="font-mono-tech font-semibold text-[#F2F0EA]">
                     {summaryStats.levels}
-                  </span>{" "}
-                  Progression Levels
+                  </span>
+                  <span>Progression Levels</span>
                 </div>
               </div>
             )}
 
-            <Button size="lg" onClick={handleStartLearning} className="w-full sm:w-auto">
-              Start Learning Now
-              <ArrowRight className="w-4 h-4 ml-1" />
-            </Button>
+            <div className="pt-1">
+              <Button
+                size="lg"
+                onClick={handleStartLearning}
+                className="w-full sm:w-auto"
+              >
+                Start Learning Now
+                <Icon.ArrowRight className="w-4 h-4" />
+              </Button>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>

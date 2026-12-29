@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, AlertCircle, CheckCircle2, User, Mail, Lock } from "lucide-react";
+import { Loader2, AlertCircle, CheckCircle2 } from "lucide-react";
 import Button from "@/components/ui/Button";
-import Input from "@/components/ui/Input";
-import Logo, { LogoIcon } from "@/components/ui/Logo";
+import { LogoIcon } from "@/components/ui/Logo";
+import { Icon } from "@/components/ui/EditorialIcons";
 import { useAuth } from "@/lib/supabase/auth-context";
 
 export default function AuthCard() {
@@ -111,210 +111,210 @@ export default function AuthCard() {
     }
   };
 
+  const switchMode = (nextIsLogin) => {
+    setIsLogin(nextIsLogin);
+    setError("");
+    setSuccessMsg("");
+  };
+
   if (user) {
     return (
-      <div className="w-full max-w-[420px] mx-auto text-center p-8 rounded-[var(--radius-xl)] bg-[var(--bg-secondary)] border border-[var(--border-subtle)] shadow-[var(--shadow-elevated)]">
-        <div className="flex justify-center mb-4">
-          <LogoIcon size={48} />
+      <div className="w-full max-w-[420px] mx-auto rounded-lg bg-[#15171A] border border-[#262930] overflow-hidden">
+        <div className="h-[2px] w-full bg-[#10B981]" />
+        <div className="p-8 text-center">
+          <div className="flex justify-center mb-4">
+            <LogoIcon size={40} />
+          </div>
+          <div className="font-mono-tech text-[10px] tracking-wider uppercase text-[#10B981] mb-2">
+            SESSION ACTIVE
+          </div>
+          <h2 className="text-2xl font-bold tracking-tight text-[#F2F0EA] mb-2">
+            Already Signed In
+          </h2>
+          <p className="text-[13.5px] text-[#9B9993] mb-6 leading-relaxed">
+            You are currently logged in as{" "}
+            <span className="font-mono-tech text-[12.5px] text-[#F2F0EA] break-all">
+              {user.email}
+            </span>
+          </p>
+          <Button
+            onClick={() => router.push("/dashboard")}
+            className="w-full"
+            size="lg"
+          >
+            Go to Dashboard
+            <Icon.ArrowRight className="w-4 h-4" />
+          </Button>
         </div>
-        <h2 className="font-display text-2xl font-bold text-[var(--text-primary)] mb-2">
-          Already Signed In
-        </h2>
-        <p className="text-sm text-[var(--text-secondary)] mb-6">
-          You are currently logged in as{" "}
-          <span className="font-semibold text-[var(--text-primary)]">
-            {user.email}
-          </span>
-        </p>
-        <Button onClick={() => router.push("/dashboard")} className="w-full" size="lg">
-          Go to Dashboard
-        </Button>
       </div>
     );
   }
 
   return (
-    <div className="w-full max-w-[420px] mx-auto">
-      <div className="rounded-[var(--radius-xl)] bg-[var(--bg-secondary)] border border-[var(--border-subtle)] p-8 shadow-[var(--shadow-elevated)] relative overflow-hidden">
-        {/* Subtle top accent gradient */}
-        <div
-          className="absolute top-0 left-0 right-0 h-[2px]"
-          style={{
-            background:
-              "linear-gradient(90deg, var(--accent-primary), var(--accent-secondary))",
-          }}
-        />
+    <div className="w-full max-w-[420px] mx-auto rounded-lg bg-[#15171A] border border-[#262930] overflow-hidden">
+      <div className="h-[2px] w-full bg-[#E05A3A]" />
 
+      <div className="p-7 sm:p-8 space-y-6">
         {/* Header */}
-        <div className="text-center mb-6">
-          <div className="flex justify-center mb-4">
-            <Logo href="" size={36} textClassName="text-xl" />
+        <div className="space-y-1.5">
+          <div className="font-mono-tech text-[10px] tracking-wider uppercase text-[#E05A3A]">
+            {isLogin ? "WORKSPACE ACCESS" : "NEW WORKSPACE"}
           </div>
-          <h2 className="font-display text-2xl font-bold text-[var(--text-primary)] mb-1">
+          <h1 className="text-2xl font-bold tracking-tight text-[#F2F0EA]">
             {isLogin ? "Welcome back" : "Create your account"}
-          </h2>
-          <p className="text-sm text-[var(--text-secondary)]">
+          </h1>
+          <p className="text-[13.5px] text-[#9B9993]">
             {isLogin
-              ? "Continue your personalized learning journey"
-              : "Set up your profile and start learning"}
+              ? "Sign in to resume your structured learning paths."
+              : "Set up your profile and map your first skill roadmap."}
           </p>
         </div>
 
         {/* Mode Toggle Tabs */}
-        <div className="flex p-1 rounded-[var(--radius-md)] bg-[var(--bg-tertiary)] border border-[var(--border-subtle)] mb-6">
+        <div
+          role="tablist"
+          aria-label="Authentication mode"
+          className="grid grid-cols-2 p-1 rounded-md bg-[#0E0F11] border border-[#262930]"
+        >
           <button
             type="button"
-            onClick={() => {
-              setIsLogin(false);
-              setError("");
-              setSuccessMsg("");
-            }}
-            className={`flex-1 py-1.5 text-xs font-semibold rounded-[var(--radius-sm)] transition-all cursor-pointer ${
-              !isLogin
-                ? "bg-[var(--accent-primary)] text-white shadow-sm"
-                : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-            }`}
-          >
-            Sign Up (New)
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setIsLogin(true);
-              setError("");
-              setSuccessMsg("");
-            }}
-            className={`flex-1 py-1.5 text-xs font-semibold rounded-[var(--radius-sm)] transition-all cursor-pointer ${
+            role="tab"
+            aria-selected={isLogin}
+            onClick={() => switchMode(true)}
+            className={`py-2 text-[13px] font-medium rounded-sm transition-colors cursor-pointer ${
               isLogin
-                ? "bg-[var(--accent-primary)] text-white shadow-sm"
-                : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                ? "bg-[#1C1F24] text-[#F2F0EA] border border-[#363A44]"
+                : "text-[#9B9993] hover:text-[#F2F0EA] border border-transparent"
             }`}
           >
             Sign In
           </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={!isLogin}
+            onClick={() => switchMode(false)}
+            className={`py-2 text-[13px] font-medium rounded-sm transition-colors cursor-pointer ${
+              !isLogin
+                ? "bg-[#1C1F24] text-[#F2F0EA] border border-[#363A44]"
+                : "text-[#9B9993] hover:text-[#F2F0EA] border border-transparent"
+            }`}
+          >
+            Create Account
+          </button>
         </div>
 
-        {/* Feedback Messages */}
+        {/* Feedback Alerts */}
         {error && (
-          <div className="mb-5 p-3.5 rounded-[var(--radius-md)] bg-red-500/10 border border-red-500/20 text-red-400 text-xs flex items-start gap-2.5">
-            <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
+          <div
+            role="alert"
+            className="p-3.5 rounded-md bg-[#D64545]/10 border border-[#D64545]/30 text-[#F2F0EA] text-[12.5px] leading-relaxed flex items-start gap-2.5"
+          >
+            <AlertCircle className="w-4 h-4 text-[#D64545] flex-shrink-0 mt-0.5" />
             <span>{error}</span>
           </div>
         )}
 
         {successMsg && (
-          <div className="mb-5 p-3.5 rounded-[var(--radius-md)] bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs flex items-start gap-2.5">
-            <CheckCircle2 className="w-4 h-4 flex-shrink-0 mt-0.5" />
+          <div
+            role="status"
+            className="p-3.5 rounded-md bg-[#10B981]/10 border border-[#10B981]/30 text-[#F2F0EA] text-[12.5px] leading-relaxed flex items-start gap-2.5"
+          >
+            <CheckCircle2 className="w-4 h-4 text-[#10B981] flex-shrink-0 mt-0.5" />
             <span>{successMsg}</span>
           </div>
         )}
 
-        {/* Google Login */}
-        <button
-          type="button"
-          onClick={handleGoogleSignIn}
-          disabled={isGoogleLoading || isLoading}
-          className="w-full flex items-center justify-center gap-3 px-4 py-2.5 rounded-[var(--radius-md)] bg-[var(--bg-tertiary)] border border-[var(--border-subtle)] text-[var(--text-primary)] text-sm font-medium hover:bg-[var(--bg-elevated)] hover:border-[var(--border-medium)] transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed mb-5 shadow-sm"
-        >
-          {isGoogleLoading ? (
-            <Loader2 className="w-4 h-4 text-[var(--accent-primary)] animate-spin" />
-          ) : (
-            <svg width="18" height="18" viewBox="0 0 18 18">
-              <path
-                d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844a4.14 4.14 0 01-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.875 2.684-6.615z"
-                fill="#4285F4"
-              />
-              <path
-                d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 009 18z"
-                fill="#34A853"
-              />
-              <path
-                d="M3.964 10.71A5.41 5.41 0 013.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.997 8.997 0 000 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"
-                fill="#FBBC05"
-              />
-              <path
-                d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 00.957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z"
-                fill="#EA4335"
-              />
-            </svg>
-          )}
-          <span>Continue with Google</span>
-        </button>
-
-        {/* Divider */}
-        <div className="flex items-center gap-4 mb-5">
-          <div className="flex-1 h-px bg-[var(--border-subtle)]" />
-          <span className="text-xs text-[var(--text-tertiary)] uppercase tracking-wider">
-            or with email
-          </span>
-          <div className="flex-1 h-px bg-[var(--border-subtle)]" />
-        </div>
-
-        {/* Form */}
-        <form onSubmit={handleSubmit} className="space-y-3.5">
+        {/* Email / Password Form */}
+        <form onSubmit={handleSubmit} className="space-y-4">
           {!isLogin && (
             <>
-              <div>
-                <label className="text-xs font-medium text-[var(--text-secondary)] mb-1 block">
-                  Username <span className="text-[var(--accent-primary)]">*</span>
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="auth-username"
+                  className="block font-mono-tech text-[11px] uppercase tracking-wider text-[#9B9993]"
+                >
+                  Username <span className="text-[#E05A3A]">*</span>
                 </label>
                 <div className="relative">
-                  <span className="absolute left-3.5 top-2.5 text-[var(--text-tertiary)] text-sm">@</span>
+                  <span
+                    className="absolute left-3.5 top-1/2 -translate-y-1/2 font-mono-tech text-[13px] text-[#6C6A65] pointer-events-none"
+                    aria-hidden="true"
+                  >
+                    @
+                  </span>
                   <input
+                    id="auth-username"
                     name="username"
                     type="text"
                     required
+                    autoComplete="username"
                     value={formData.username}
                     onChange={handleChange}
-                    placeholder="Pranay_Dara"
-                    className="w-full pl-8 pr-4 py-2 rounded-[var(--radius-md)] bg-[var(--bg-tertiary)] border border-[var(--border-subtle)] text-[var(--text-primary)] text-sm placeholder:text-[var(--text-tertiary)] focus:outline-none focus:border-[var(--accent-primary)] focus:ring-1 focus:ring-[var(--accent-primary)] transition-all"
+                    placeholder="your_handle"
+                    className="w-full pl-8 pr-3.5 py-2.5 rounded-md bg-[#0E0F11] border border-[#262930] text-[14px] text-[#F2F0EA] placeholder:text-[#6C6A65] focus:outline-none focus:border-[#E05A3A] transition-colors"
                   />
                 </div>
               </div>
 
-              <div>
-                <label className="text-xs font-medium text-[var(--text-secondary)] mb-1 block">
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="auth-fullname"
+                  className="block font-mono-tech text-[11px] uppercase tracking-wider text-[#9B9993]"
+                >
                   Full Name
                 </label>
                 <input
+                  id="auth-fullname"
                   name="fullName"
                   type="text"
+                  autoComplete="name"
                   value={formData.fullName}
                   onChange={handleChange}
-                  placeholder="Pranay Dara"
-                  className="w-full px-3.5 py-2 rounded-[var(--radius-md)] bg-[var(--bg-tertiary)] border border-[var(--border-subtle)] text-[var(--text-primary)] text-sm placeholder:text-[var(--text-tertiary)] focus:outline-none focus:border-[var(--accent-primary)] focus:ring-1 focus:ring-[var(--accent-primary)] transition-all"
+                  placeholder="Your full name"
+                  className="w-full px-3.5 py-2.5 rounded-md bg-[#0E0F11] border border-[#262930] text-[14px] text-[#F2F0EA] placeholder:text-[#6C6A65] focus:outline-none focus:border-[#E05A3A] transition-colors"
                 />
               </div>
             </>
           )}
 
-          <div>
-            <label className="text-xs font-medium text-[var(--text-secondary)] mb-1 block">
-              Email Address <span className="text-[var(--accent-primary)]">*</span>
+          <div className="space-y-1.5">
+            <label
+              htmlFor="auth-email"
+              className="block font-mono-tech text-[11px] uppercase tracking-wider text-[#9B9993]"
+            >
+              Email Address <span className="text-[#E05A3A]">*</span>
             </label>
             <input
+              id="auth-email"
               name="email"
               type="email"
               required
+              autoComplete="email"
               value={formData.email}
               onChange={handleChange}
               placeholder="you@domain.com"
-              className="w-full px-3.5 py-2 rounded-[var(--radius-md)] bg-[var(--bg-tertiary)] border border-[var(--border-subtle)] text-[var(--text-primary)] text-sm placeholder:text-[var(--text-tertiary)] focus:outline-none focus:border-[var(--accent-primary)] focus:ring-1 focus:ring-[var(--accent-primary)] transition-all"
+              className="w-full px-3.5 py-2.5 rounded-md bg-[#0E0F11] border border-[#262930] text-[14px] text-[#F2F0EA] placeholder:text-[#6C6A65] focus:outline-none focus:border-[#E05A3A] transition-colors"
             />
           </div>
 
-          <div>
-            <label className="text-xs font-medium text-[var(--text-secondary)] mb-1 block">
-              Password <span className="text-[var(--accent-primary)]">*</span>
+          <div className="space-y-1.5">
+            <label
+              htmlFor="auth-password"
+              className="block font-mono-tech text-[11px] uppercase tracking-wider text-[#9B9993]"
+            >
+              Password <span className="text-[#E05A3A]">*</span>
             </label>
             <input
+              id="auth-password"
               name="password"
               type="password"
               required
+              autoComplete={isLogin ? "current-password" : "new-password"}
               value={formData.password}
               onChange={handleChange}
               placeholder={isLogin ? "••••••••" : "Minimum 6 characters"}
-              className="w-full px-3.5 py-2 rounded-[var(--radius-md)] bg-[var(--bg-tertiary)] border border-[var(--border-subtle)] text-[var(--text-primary)] text-sm placeholder:text-[var(--text-tertiary)] focus:outline-none focus:border-[var(--accent-primary)] focus:ring-1 focus:ring-[var(--accent-primary)] transition-all"
+              className="w-full px-3.5 py-2.5 rounded-md bg-[#0E0F11] border border-[#262930] text-[14px] text-[#F2F0EA] placeholder:text-[#6C6A65] focus:outline-none focus:border-[#E05A3A] transition-colors"
             />
           </div>
 
@@ -325,28 +325,54 @@ export default function AuthCard() {
             disabled={isLoading || isGoogleLoading}
           >
             {isLoading ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
-            ) : isLogin ? (
-              "Sign In"
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                <span>{isLogin ? "Signing in..." : "Creating account..."}</span>
+              </>
             ) : (
-              "Create Account"
+              <>
+                <span>
+                  {isLogin ? "Sign In to Workspace" : "Create Workspace Account"}
+                </span>
+                <Icon.ArrowRight className="w-4 h-4" />
+              </>
             )}
           </Button>
         </form>
 
-        {/* Toggle */}
-        <p className="text-center text-xs text-[var(--text-secondary)] mt-5">
-          {isLogin ? "Don't have an account?" : "Already have an account?"}{" "}
+        {/* Divider */}
+        <div className="relative flex items-center">
+          <div className="flex-grow border-t border-[#262930]" />
+          <span className="flex-shrink mx-3 font-mono-tech text-[10px] text-[#6C6A65] tracking-wider uppercase">
+            Or continue with
+          </span>
+          <div className="flex-grow border-t border-[#262930]" />
+        </div>
+
+        {/* Google OAuth */}
+        <button
+          type="button"
+          onClick={handleGoogleSignIn}
+          disabled={isGoogleLoading || isLoading}
+          className="w-full inline-flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-md bg-[#0E0F11] hover:bg-[#1C1F24] border border-[#262930] hover:border-[#363A44] text-[13px] font-medium text-[#F2F0EA] transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          {isGoogleLoading ? (
+            <Loader2 className="w-4 h-4 text-[#E05A3A] animate-spin" />
+          ) : (
+            <Icon.Google className="w-4 h-4 text-[#9B9993]" />
+          )}
+          <span>Continue with Google</span>
+        </button>
+
+        {/* Mode Switch Footer */}
+        <p className="text-center text-[12.5px] text-[#9B9993]">
+          {isLogin ? "New to SkillPath AI?" : "Already have an account?"}{" "}
           <button
             type="button"
-            onClick={() => {
-              setIsLogin(!isLogin);
-              setError("");
-              setSuccessMsg("");
-            }}
-            className="text-[var(--accent-primary)] font-medium hover:underline cursor-pointer ml-1"
+            onClick={() => switchMode(!isLogin)}
+            className="text-[#E05A3A] font-medium hover:underline cursor-pointer"
           >
-            {isLogin ? "Sign up" : "Sign in"}
+            {isLogin ? "Create an account" : "Sign in"}
           </button>
         </p>
       </div>

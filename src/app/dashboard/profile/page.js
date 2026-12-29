@@ -1,27 +1,81 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { motion } from "motion/react";
-import {
-  User,
-  Mail,
-  Briefcase,
-  GraduationCap,
-  BookOpen,
-  Clock,
-  Code2,
-  CheckCircle2,
-  AlertCircle,
-  Loader2,
-  Plus,
-  X,
-  Target,
-  Flame,
-} from "lucide-react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import Button from "@/components/ui/Button";
+import { Icon } from "@/components/ui/EditorialIcons";
 import { useAuth } from "@/lib/supabase/auth-context";
 import { useRoadmaps } from "@/lib/supabase/roadmap-context";
+
+function Spinner({ className = "w-4 h-4" }) {
+  return (
+    <svg
+      className={`${className} animate-spin`}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="9" strokeOpacity="0.25" />
+      <path d="M21 12a9 9 0 0 0-9-9" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function CloseIcon({ className = "w-3 h-3" }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      aria-hidden="true"
+    >
+      <path d="M4 4L12 12M12 4L4 12" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function AlertIcon({ className = "w-4 h-4" }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      aria-hidden="true"
+    >
+      <circle cx="10" cy="10" r="7.5" />
+      <path d="M10 6.5V10.5" strokeLinecap="round" />
+      <circle cx="10" cy="13.5" r="0.65" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+const POPULAR_INTERESTS = [
+  "Web Development",
+  "Artificial Intelligence",
+  "Data Science",
+  "Mobile Apps",
+  "Cloud & DevOps",
+  "UI/UX Design",
+  "Cybersecurity",
+  "System Design",
+];
+
+const POPULAR_SKILLS = [
+  "JavaScript",
+  "Python",
+  "React",
+  "HTML & CSS",
+  "Node.js",
+  "Git / GitHub",
+  "SQL",
+  "TypeScript",
+];
 
 export default function ProfilePage() {
   const { user, profile, updateProfile } = useAuth();
@@ -69,7 +123,10 @@ export default function ProfilePage() {
         setFormData((prev) => ({
           ...prev,
           username: user.user_metadata?.username || emailUsername,
-          fullName: user.user_metadata?.full_name || user.user_metadata?.name || emailUsername,
+          fullName:
+            user.user_metadata?.full_name ||
+            user.user_metadata?.name ||
+            emailUsername,
         }));
       }
     });
@@ -80,16 +137,19 @@ export default function ProfilePage() {
   }, [profile, user]);
 
   const handleChange = (e) => {
+    const { name, value } = e.target;
     setFormData((prev) => ({
       ...prev,
-      [e.target.name]: e.target.value,
+      [name]: name === "weeklyHours" ? Number(value) : value,
     }));
   };
 
   const addInterest = (interestToAdd) => {
-    const val = (interestToAdd || interestInput).trim();
+    const val = (interestToAdd ?? interestInput).trim();
     if (val && !interests.includes(val)) {
       setInterests((prev) => [...prev, val]);
+    }
+    if (interestToAdd === undefined) {
       setInterestInput("");
     }
   };
@@ -99,9 +159,11 @@ export default function ProfilePage() {
   };
 
   const addSkill = (skillToAdd) => {
-    const val = (skillToAdd || skillInput).trim();
+    const val = (skillToAdd ?? skillInput).trim();
     if (val && !skills.includes(val)) {
       setSkills((prev) => [...prev, val]);
+    }
+    if (skillToAdd === undefined) {
       setSkillInput("");
     }
   };
@@ -116,7 +178,10 @@ export default function ProfilePage() {
     setStatusMessage({ type: "", text: "" });
 
     try {
-      const cleanUsername = formData.username.trim().toLowerCase().replace(/[^a-z0-9_]/g, "");
+      const cleanUsername = formData.username
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9_]/g, "");
 
       await updateProfile({
         username: cleanUsername,
@@ -149,28 +214,6 @@ export default function ProfilePage() {
     }
   };
 
-  const popularInterests = [
-    "Web Development",
-    "Artificial Intelligence",
-    "Data Science",
-    "Mobile Apps",
-    "Cloud & DevOps",
-    "UI/UX Design",
-    "Cybersecurity",
-    "System Design",
-  ];
-
-  const popularSkills = [
-    "JavaScript",
-    "Python",
-    "React",
-    "HTML & CSS",
-    "Node.js",
-    "Git / GitHub",
-    "SQL",
-    "TypeScript",
-  ];
-
   const initialLetter = (
     formData.fullName?.[0] ||
     formData.username?.[0] ||
@@ -178,187 +221,198 @@ export default function ProfilePage() {
     "U"
   ).toUpperCase();
 
+  const streakCount = profile?.streak ?? 1;
+  const completedTopicsCount = Math.max(
+    stats?.topicsCompleted ?? 0,
+    profile?.topics_completed ?? 0
+  );
+
   return (
     <DashboardLayout>
-      <div className="max-w-4xl mx-auto px-4 lg:px-8 py-8">
-        {/* Header Profile Card */}
-        <div className="rounded-[var(--radius-xl)] bg-[var(--bg-secondary)] border border-[var(--border-subtle)] p-6 lg:p-8 mb-8 relative overflow-hidden">
-          <div
-            className="absolute top-0 left-0 right-0 h-[2px]"
-            style={{
-              background:
-                "linear-gradient(90deg, var(--accent-primary), var(--accent-secondary))",
-            }}
-          />
-
-          <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6">
-            {/* Avatar */}
-            <div className="w-20 h-20 rounded-full bg-gradient-to-br from-[var(--accent-primary)] to-[var(--accent-secondary)] flex items-center justify-center font-display text-2xl font-bold text-white shadow-[var(--shadow-glow-primary)] flex-shrink-0">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-8 lg:py-10 space-y-6">
+        {/* Top Profile Header Card */}
+        <div className="bg-[#15171A] border border-[#262930] rounded-lg overflow-hidden">
+          <div className="h-[2px] w-full bg-[#E05A3A]" />
+          <div className="p-6 flex flex-col sm:flex-row items-start sm:items-center gap-5">
+            <div className="w-16 h-16 rounded-full bg-[#E05A3A] text-[#0E0F11] text-2xl font-bold flex items-center justify-center shrink-0">
               {initialLetter}
             </div>
 
-            {/* Info */}
-            <div className="flex-1 text-center sm:text-left">
-              <div className="flex flex-col sm:flex-row sm:items-center gap-2 mb-1">
-                <h1 className="font-display text-2xl font-bold text-[var(--text-primary)]">
+            <div className="min-w-0 space-y-2">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <h1 className="text-xl font-bold text-[#F2F0EA] truncate">
                   {formData.fullName || "Your Profile"}
                 </h1>
                 {formData.username && (
-                  <span className="text-xs font-mono px-2 py-0.5 rounded-full bg-[var(--bg-tertiary)] border border-[var(--border-subtle)] text-[var(--accent-primary)] w-fit mx-auto sm:mx-0">
+                  <span className="font-mono-tech text-[11px] px-2 py-0.5 rounded-sm bg-[#E05A3A]/12 border border-[#E05A3A]/35 text-[#E05A3A]">
                     @{formData.username}
                   </span>
                 )}
               </div>
-              <p className="text-sm text-[var(--text-secondary)] mb-4">
-                {user?.email || "Connected via Supabase"}
-              </p>
 
-              {/* Stats badges */}
-              <div className="flex flex-wrap items-center justify-center sm:justify-start gap-4">
-                <div className="flex items-center gap-1.5 text-xs text-[var(--text-secondary)]">
-                  <Flame className="w-4 h-4 text-orange-400" />
-                  <span className="font-semibold text-[var(--text-primary)]">
-                    {profile?.streak ?? 1}{" "}
-                    {(profile?.streak ?? 1) === 1 ? "Day" : "Days"}
-                  </span>{" "}
+              <div className="text-[13px] text-[#9B9993] truncate">
+                {user?.email || "Connected via Supabase"}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1 font-mono-tech text-[11.5px] text-[#9B9993]">
+                <span className="inline-flex items-center gap-1.5">
+                  <Icon.Flame className="w-3.5 h-3.5 text-[#D4A14A]" />
+                  <strong className="text-[#F2F0EA]">
+                    {streakCount} {streakCount === 1 ? "Day" : "Days"}
+                  </strong>{" "}
                   Streak
-                </div>
-                <div className="w-px h-4 bg-[var(--border-subtle)]" />
-                <div className="flex items-center gap-1.5 text-xs text-[var(--text-secondary)]">
-                  <BookOpen className="w-4 h-4 text-emerald-400" />
-                  <span className="font-semibold text-[var(--text-primary)]">
-                    {roadmaps.length}
-                  </span>{" "}
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Icon.Book className="w-3.5 h-3.5 text-[#10B981]" />
+                  <strong className="text-[#F2F0EA]">{roadmaps.length}</strong>{" "}
                   {roadmaps.length === 1 ? "Roadmap" : "Roadmaps"}
-                </div>
-                <div className="w-px h-4 bg-[var(--border-subtle)]" />
-                <div className="flex items-center gap-1.5 text-xs text-[var(--text-secondary)]">
-                  <CheckCircle2 className="w-4 h-4 text-[var(--accent-secondary)]" />
-                  <span className="font-semibold text-[var(--text-primary)]">
-                    {Math.max(
-                      stats?.topicsCompleted ?? 0,
-                      profile?.topics_completed ?? 0
-                    )}
-                  </span>{" "}
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Icon.CheckCircle className="w-3.5 h-3.5 text-[#E05A3A]" />
+                  <strong className="text-[#F2F0EA]">
+                    {completedTopicsCount}
+                  </strong>{" "}
                   Topics Completed
-                </div>
+                </span>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Feedback Alert */}
+        {/* Feedback Alert Banner */}
         {statusMessage.text && (
           <div
-            className={`mb-6 p-4 rounded-[var(--radius-md)] text-sm flex items-start gap-3 ${
+            role="alert"
+            className={`p-4 rounded-md text-[13px] flex items-start gap-3 border ${
               statusMessage.type === "success"
-                ? "bg-emerald-500/10 border border-emerald-500/20 text-emerald-400"
-                : "bg-red-500/10 border border-red-500/20 text-red-400"
+                ? "bg-[#10B981]/10 border-[#10B981]/30 text-[#10B981]"
+                : "bg-[#D64545]/10 border-[#D64545]/35 text-[#D64545]"
             }`}
           >
             {statusMessage.type === "success" ? (
-              <CheckCircle2 className="w-5 h-5 flex-shrink-0 mt-0.5" />
+              <Icon.CheckCircle className="w-4 h-4 shrink-0 mt-0.5" />
             ) : (
-              <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
+              <AlertIcon className="w-4 h-4 shrink-0 mt-0.5" />
             )}
             <span>{statusMessage.text}</span>
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="space-y-8">
-          {/* Section 1: Basic Information */}
-          <div className="rounded-[var(--radius-lg)] bg-[var(--bg-secondary)] border border-[var(--border-subtle)] p-6">
-            <div className="flex items-center gap-2 mb-4 pb-3 border-b border-[var(--border-subtle)]">
-              <User className="w-4 h-4 text-[var(--accent-primary)]" />
-              <h2 className="font-display text-lg font-semibold text-[var(--text-primary)]">
-                Basic Account Information
-              </h2>
+        <form onSubmit={handleSubmit} className="space-y-6">
+          {/* Card 1: Basic Account Information */}
+          <div className="bg-[#15171A] border border-[#262930] rounded-lg p-6 space-y-5">
+            <div className="flex items-center gap-2 text-[15px] font-semibold text-[#F2F0EA]">
+              <Icon.Profile className="w-4 h-4 text-[#E05A3A]" />
+              <h2>Basic Account Information</h2>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-              <div>
-                <label className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5 block">
-                  Username <span className="text-[var(--accent-primary)]">*</span>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-[#262930]">
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="profile-username"
+                  className="block font-mono-tech text-[10.5px] text-[#9B9993] uppercase tracking-wider"
+                >
+                  USERNAME <span className="text-[#E05A3A]">*</span>
                 </label>
-                <div className="relative">
-                  <span className="absolute left-3.5 top-2.5 text-[var(--text-tertiary)] text-sm">@</span>
+                <div className="flex items-center px-3 py-2.5 rounded-md bg-[#1C1F24] border border-[#262930] focus-within:border-[#E05A3A] transition-colors text-[13.5px]">
+                  <span className="text-[#6C6A65] mr-1.5 select-none">@</span>
                   <input
+                    id="profile-username"
                     name="username"
                     type="text"
                     required
                     value={formData.username}
                     onChange={handleChange}
                     placeholder="learner_username"
-                    className="w-full pl-8 pr-4 py-2 bg-[var(--bg-tertiary)] border border-[var(--border-subtle)] rounded-[var(--radius-md)] text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-primary)] transition-colors"
+                    className="bg-transparent text-[#F2F0EA] placeholder:text-[#6C6A65] outline-none w-full"
                   />
                 </div>
-                <p className="text-[11px] text-[var(--text-tertiary)] mt-1">
+                <p className="text-[11px] text-[#6C6A65]">
                   Unique handle used for your profile and shared paths
                 </p>
               </div>
 
-              <div>
-                <label className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5 block">
-                  Full Name
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="profile-fullname"
+                  className="block font-mono-tech text-[10.5px] text-[#9B9993] uppercase tracking-wider"
+                >
+                  FULL NAME
                 </label>
                 <input
+                  id="profile-fullname"
                   name="fullName"
                   type="text"
                   value={formData.fullName}
                   onChange={handleChange}
-                  placeholder="e.g. Alex Rivers"
-                  className="w-full px-3.5 py-2 bg-[var(--bg-tertiary)] border border-[var(--border-subtle)] rounded-[var(--radius-md)] text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-primary)] transition-colors"
+                  placeholder="Enter your full name"
+                  className="w-full px-3 py-2.5 rounded-md bg-[#1C1F24] border border-[#262930] text-[13.5px] text-[#F2F0EA] placeholder:text-[#6C6A65] outline-none focus:border-[#E05A3A] transition-colors"
                 />
               </div>
+            </div>
 
-              <div className="md:col-span-2">
-                <label className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5 block">
-                  Email Address
-                </label>
-                <div className="flex items-center gap-2 px-3.5 py-2 bg-[var(--bg-tertiary)]/60 border border-[var(--border-subtle)] rounded-[var(--radius-md)] text-sm text-[var(--text-secondary)]">
-                  <Mail className="w-4 h-4 text-[var(--text-tertiary)]" />
-                  <span>{user?.email || "No email on record"}</span>
-                  <span className="ml-auto text-[10px] uppercase font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full">
-                    Verified
+            <div className="space-y-1.5">
+              <span className="block font-mono-tech text-[10.5px] text-[#9B9993] uppercase tracking-wider">
+                EMAIL ADDRESS
+              </span>
+              <div className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-md bg-[#1C1F24] border border-[#262930]">
+                <div className="flex items-center gap-2 text-[13.5px] text-[#9B9993] min-w-0">
+                  <Icon.Mail className="w-4 h-4 text-[#6C6A65] shrink-0" />
+                  <span className="truncate">
+                    {user?.email || "No email on record"}
                   </span>
                 </div>
+                <span className="font-mono-tech text-[10px] px-2 py-0.5 rounded-sm bg-[#10B981]/10 border border-[#10B981]/30 text-[#10B981] shrink-0">
+                  VERIFIED
+                </span>
               </div>
             </div>
           </div>
 
-          {/* Section 2: Personalization Engine (AI Optimization) */}
-          <div className="rounded-[var(--radius-lg)] bg-[var(--bg-secondary)] border border-[var(--border-subtle)] p-6 relative">
-            <div className="flex items-center gap-2 mb-2 pb-3 border-b border-[var(--border-subtle)]">
-              <Target className="w-4 h-4 text-[var(--accent-secondary)]" />
-              <div>
-                <h2 className="font-display text-lg font-semibold text-[var(--text-primary)]">
-                  AI Personalization Engine
-                </h2>
-                <p className="text-xs text-[var(--text-tertiary)] mt-0.5">
-                  Information here helps SkillPath AI build fine-tuned, custom roadmaps adapted to your background.
-                </p>
+          {/* Card 2: AI Personalization Engine */}
+          <div className="bg-[#15171A] border border-[#262930] rounded-lg p-6 space-y-6">
+            <div>
+              <div className="flex items-center gap-2 text-[15px] font-semibold text-[#F2F0EA]">
+                <Icon.Cpu className="w-4 h-4 text-[#E05A3A]" />
+                <h2>AI Personalization Engine</h2>
               </div>
+              <p className="text-[12.5px] text-[#9B9993] mt-1">
+                Information here helps SkillPath AI build fine-tuned, custom
+                roadmaps adapted to your background.
+              </p>
             </div>
 
-            <div className="space-y-6 mt-5">
-              {/* Profession / Role & Student Status */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                <div>
-                  <label className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5 flex items-center gap-1.5">
-                    <Briefcase className="w-3.5 h-3.5 text-[var(--accent-primary)]" />
-                    Current Profession / Occupation
+            <div className="pt-5 border-t border-[#262930] space-y-6">
+              {/* Row 1: Profession & Level */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="profile-profession"
+                    className="flex items-center gap-1.5 font-mono-tech text-[10.5px] text-[#9B9993] uppercase tracking-wider"
+                  >
+                    <Icon.Briefcase className="w-3.5 h-3.5 text-[#E05A3A]" />
+                    CURRENT PROFESSION / OCCUPATION
                   </label>
                   <select
+                    id="profile-profession"
                     name="profession"
                     value={formData.profession}
                     onChange={handleChange}
-                    className="w-full px-3.5 py-2 bg-[var(--bg-tertiary)] border border-[var(--border-subtle)] rounded-[var(--radius-md)] text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-primary)] transition-colors"
+                    className="w-full px-3 py-2.5 rounded-md bg-[#1C1F24] border border-[#262930] focus:border-[#E05A3A] text-[13.5px] text-[#F2F0EA] outline-none transition-colors"
                   >
                     <option value="">Select your occupation...</option>
-                    <option value="student">Student (High School / University)</option>
-                    <option value="software_engineer">Software Engineer / Developer</option>
-                    <option value="product_designer">Product / UI/UX Designer</option>
-                    <option value="data_professional">Data Scientist / Analyst</option>
+                    <option value="student">
+                      Student (High School / University)
+                    </option>
+                    <option value="software_engineer">
+                      Software Engineer / Developer
+                    </option>
+                    <option value="product_designer">
+                      Product / UI/UX Designer
+                    </option>
+                    <option value="data_professional">
+                      Data Scientist / Analyst
+                    </option>
                     <option value="product_manager">Product Manager</option>
                     <option value="career_switcher">Career Switcher</option>
                     <option value="hobbyist">Hobbyist / Self-Learner</option>
@@ -366,68 +420,96 @@ export default function ProfilePage() {
                   </select>
                 </div>
 
-                <div>
-                  <label className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5 flex items-center gap-1.5">
-                    <GraduationCap className="w-3.5 h-3.5 text-[var(--accent-primary)]" />
-                    Academic / Career Level
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="profile-level"
+                    className="flex items-center gap-1.5 font-mono-tech text-[10.5px] text-[#9B9993] uppercase tracking-wider"
+                  >
+                    <Icon.Cap className="w-3.5 h-3.5 text-[#E05A3A]" />
+                    ACADEMIC / CAREER LEVEL
                   </label>
                   <select
+                    id="profile-level"
                     name="studentStatus"
                     value={formData.studentStatus}
                     onChange={handleChange}
-                    className="w-full px-3.5 py-2 bg-[var(--bg-tertiary)] border border-[var(--border-subtle)] rounded-[var(--radius-md)] text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-primary)] transition-colors"
+                    className="w-full px-3 py-2.5 rounded-md bg-[#1C1F24] border border-[#262930] focus:border-[#E05A3A] text-[13.5px] text-[#F2F0EA] outline-none transition-colors"
                   >
                     <option value="">Select level...</option>
                     <option value="beginner_learner">Absolute Beginner</option>
                     <option value="high_school">High School</option>
-                    <option value="undergraduate">College / University Undergraduate</option>
-                    <option value="postgraduate">Postgraduate / Masters</option>
-                    <option value="early_career">Early Career (0-2 years)</option>
-                    <option value="mid_senior">Mid to Senior Professional (3+ years)</option>
+                    <option value="undergraduate">
+                      College / University Undergraduate
+                    </option>
+                    <option value="postgraduate">
+                      Postgraduate / Masters
+                    </option>
+                    <option value="early_career">
+                      Early Career (0-2 years)
+                    </option>
+                    <option value="mid_senior">
+                      Mid to Senior Professional (3+ years)
+                    </option>
                   </select>
                 </div>
               </div>
 
-              {/* Learning Style & Weekly Commitment */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                <div>
-                  <label className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5 flex items-center gap-1.5">
-                    <BookOpen className="w-3.5 h-3.5 text-[var(--accent-primary)]" />
-                    Preferred Learning Style
+              {/* Row 2: Learning Style & Weekly Hours */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="profile-style"
+                    className="flex items-center gap-1.5 font-mono-tech text-[10.5px] text-[#9B9993] uppercase tracking-wider"
+                  >
+                    <Icon.Book className="w-3.5 h-3.5 text-[#E05A3A]" />
+                    PREFERRED LEARNING STYLE
                   </label>
                   <select
+                    id="profile-style"
                     name="learningStyle"
                     value={formData.learningStyle}
                     onChange={handleChange}
-                    className="w-full px-3.5 py-2 bg-[var(--bg-tertiary)] border border-[var(--border-subtle)] rounded-[var(--radius-md)] text-sm text-[var(--text-primary)] focus:outline-none focus:border-[var(--accent-primary)] transition-colors"
+                    className="w-full px-3 py-2.5 rounded-md bg-[#1C1F24] border border-[#262930] focus:border-[#E05A3A] text-[13.5px] text-[#F2F0EA] outline-none transition-colors"
                   >
-                    <option value="mixed">Mixed & Balanced (Recommended)</option>
-                    <option value="hands-on">Hands-on Coding & Exercises</option>
-                    <option value="video">Visual & Video Tutorials</option>
-                    <option value="reading">Documentation & Deep Reading</option>
+                    <option value="mixed">
+                      Mixed &amp; Balanced (Recommended)
+                    </option>
+                    <option value="hands-on">
+                      Hands-on Coding &amp; Exercises
+                    </option>
+                    <option value="video">Visual &amp; Video Tutorials</option>
+                    <option value="reading">
+                      Documentation &amp; Deep Reading
+                    </option>
                     <option value="projects">Project-Based Building</option>
                   </select>
                 </div>
 
-                <div>
-                  <label className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5 flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5 text-[var(--accent-primary)]" />
-                    Weekly Learning Hours:{" "}
-                    <span className="text-[var(--accent-primary)] font-bold">
-                      {formData.weeklyHours} hrs/week
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2 font-mono-tech text-[10.5px] uppercase tracking-wider">
+                    <label
+                      htmlFor="profile-hours"
+                      className="flex items-center gap-1.5 text-[#9B9993]"
+                    >
+                      <Icon.Clock className="w-3.5 h-3.5 text-[#E05A3A]" />
+                      WEEKLY LEARNING HOURS:
+                    </label>
+                    <span className="text-[#E05A3A] font-semibold shrink-0">
+                      {formData.weeklyHours} HRS/WEEK
                     </span>
-                  </label>
+                  </div>
                   <input
+                    id="profile-hours"
                     type="range"
                     name="weeklyHours"
-                    min="1"
-                    max="40"
-                    step="1"
+                    min={1}
+                    max={40}
+                    step={1}
                     value={formData.weeklyHours}
                     onChange={handleChange}
-                    className="w-full accent-[var(--accent-primary)] cursor-pointer mt-2"
+                    className="w-full editorial-slider"
                   />
-                  <div className="flex justify-between text-[10px] text-[var(--text-tertiary)] mt-1">
+                  <div className="flex justify-between font-mono-tech text-[10px] text-[#6C6A65]">
                     <span>Casual (1h)</span>
                     <span>Steady (10h)</span>
                     <span>Intensive (40h)</span>
@@ -436,34 +518,37 @@ export default function ProfilePage() {
               </div>
 
               {/* Areas of Interest */}
-              <div>
-                <label className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5 flex items-center justify-between">
-                  <span>Areas of Interest & Passions</span>
-                  <span className="text-[10px] text-[var(--text-tertiary)]">
-                    {interests.length} selected
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between font-mono-tech text-[10.5px] uppercase tracking-wider">
+                  <span className="text-[#9B9993]">
+                    AREAS OF INTEREST &amp; PASSIONS
                   </span>
-                </label>
-
-                {/* Chips */}
-                <div className="flex flex-wrap gap-2 mb-3">
-                  {interests.map((item) => (
-                    <span
-                      key={item}
-                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--accent-muted)] border border-[var(--accent-primary)]/30 text-xs font-medium text-[var(--accent-primary)]"
-                    >
-                      {item}
-                      <button
-                        type="button"
-                        onClick={() => removeInterest(item)}
-                        className="hover:text-red-400 transition-colors cursor-pointer"
-                      >
-                        <X className="w-3 h-3" />
-                      </button>
-                    </span>
-                  ))}
+                  <span className="text-[#6C6A65]">
+                    {interests.length} SELECTED
+                  </span>
                 </div>
 
-                {/* Input to add */}
+                {interests.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {interests.map((item) => (
+                      <span
+                        key={item}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-[#E05A3A]/12 border border-[#E05A3A]/35 text-[11.5px] font-medium text-[#E05A3A]"
+                      >
+                        {item}
+                        <button
+                          type="button"
+                          onClick={() => removeInterest(item)}
+                          aria-label={`Remove interest ${item}`}
+                          className="text-[#E05A3A]/80 hover:text-[#D64545] transition-colors cursor-pointer"
+                        >
+                          <CloseIcon className="w-3 h-3" />
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                )}
+
                 <div className="flex gap-2">
                   <input
                     type="text"
@@ -476,72 +561,68 @@ export default function ProfilePage() {
                       }
                     }}
                     placeholder="Type an interest (e.g. Next.js, Robotics, Chess)..."
-                    className="flex-1 px-3.5 py-2 bg-[var(--bg-tertiary)] border border-[var(--border-subtle)] rounded-[var(--radius-md)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none focus:border-[var(--accent-primary)] transition-colors"
+                    className="flex-1 min-w-0 px-3 py-2 rounded-md bg-[#1C1F24] border border-[#262930] focus:border-[#E05A3A] outline-none text-[13px] text-[#F2F0EA] placeholder:text-[#6C6A65] transition-colors"
                   />
-                  <Button
+                  <button
                     type="button"
-                    variant="secondary"
-                    size="sm"
                     onClick={() => addInterest()}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-[#1C1F24] hover:bg-[#262930] border border-[#363A44] text-[12.5px] font-medium text-[#F2F0EA] transition-colors cursor-pointer shrink-0"
                   >
-                    <Plus className="w-3.5 h-3.5" />
+                    <Icon.Plus className="w-3.5 h-3.5" />
                     Add
-                  </Button>
+                  </button>
                 </div>
 
-                {/* Suggestions */}
-                <div className="flex flex-wrap items-center gap-1.5 mt-2.5">
-                  <span className="text-[11px] text-[var(--text-tertiary)] mr-1">
-                    Suggestions:
-                  </span>
-                  {popularInterests
-                    .filter((i) => !interests.includes(i))
+                <div className="flex flex-wrap items-center gap-1.5 text-[11.5px] text-[#6C6A65]">
+                  <span>Suggestions:</span>
+                  {POPULAR_INTERESTS.filter((i) => !interests.includes(i))
                     .slice(0, 5)
-                    .map((item) => (
+                    .map((s) => (
                       <button
-                        key={item}
+                        key={s}
                         type="button"
-                        onClick={() => addInterest(item)}
-                        className="text-[11px] px-2 py-0.5 rounded-[var(--radius-sm)] bg-[var(--bg-tertiary)] hover:bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)] transition-colors cursor-pointer"
+                        onClick={() => addInterest(s)}
+                        className="px-2.5 py-0.5 rounded-sm bg-[#121418] hover:bg-[#1C1F24] border border-[#262930] text-[#9B9993] hover:text-[#F2F0EA] transition-colors cursor-pointer"
                       >
-                        + {item}
+                        + {s}
                       </button>
                     ))}
                 </div>
               </div>
 
-              {/* Current Skills Learned */}
-              <div>
-                <label className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5 flex items-center justify-between">
-                  <span className="flex items-center gap-1.5">
-                    <Code2 className="w-3.5 h-3.5 text-emerald-400" />
-                    Current Skills Already Learned
+              {/* Current Skills */}
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between font-mono-tech text-[10.5px] uppercase tracking-wider">
+                  <span className="flex items-center gap-1.5 text-[#9B9993]">
+                    <Icon.Code className="w-3.5 h-3.5 text-[#10B981]" />
+                    CURRENT SKILLS ALREADY LEARNED
                   </span>
-                  <span className="text-[10px] text-[var(--text-tertiary)]">
-                    {skills.length} skills
+                  <span className="text-[#6C6A65]">
+                    {skills.length} SKILLS
                   </span>
-                </label>
-
-                {/* Chips */}
-                <div className="flex flex-wrap gap-2 mb-3">
-                  {skills.map((item) => (
-                    <span
-                      key={item}
-                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs font-medium text-emerald-400"
-                    >
-                      {item}
-                      <button
-                        type="button"
-                        onClick={() => removeSkill(item)}
-                        className="hover:text-red-400 transition-colors cursor-pointer"
-                      >
-                        <X className="w-3 h-3" />
-                      </button>
-                    </span>
-                  ))}
                 </div>
 
-                {/* Input to add */}
+                {skills.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {skills.map((item) => (
+                      <span
+                        key={item}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-[#10B981]/10 border border-[#10B981]/30 text-[11.5px] font-medium text-[#10B981]"
+                      >
+                        {item}
+                        <button
+                          type="button"
+                          onClick={() => removeSkill(item)}
+                          aria-label={`Remove skill ${item}`}
+                          className="text-[#10B981]/80 hover:text-[#D64545] transition-colors cursor-pointer"
+                        >
+                          <CloseIcon className="w-3 h-3" />
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                )}
+
                 <div className="flex gap-2">
                   <input
                     type="text"
@@ -554,75 +635,75 @@ export default function ProfilePage() {
                       }
                     }}
                     placeholder="Type a skill you know (e.g. Python, Figma, Tailwind)..."
-                    className="flex-1 px-3.5 py-2 bg-[var(--bg-tertiary)] border border-[var(--border-subtle)] rounded-[var(--radius-md)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none focus:border-[var(--accent-primary)] transition-colors"
+                    className="flex-1 min-w-0 px-3 py-2 rounded-md bg-[#1C1F24] border border-[#262930] focus:border-[#E05A3A] outline-none text-[13px] text-[#F2F0EA] placeholder:text-[#6C6A65] transition-colors"
                   />
-                  <Button
+                  <button
                     type="button"
-                    variant="secondary"
-                    size="sm"
                     onClick={() => addSkill()}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-md bg-[#1C1F24] hover:bg-[#262930] border border-[#363A44] text-[12.5px] font-medium text-[#F2F0EA] transition-colors cursor-pointer shrink-0"
                   >
-                    <Plus className="w-3.5 h-3.5" />
+                    <Icon.Plus className="w-3.5 h-3.5" />
                     Add
-                  </Button>
+                  </button>
                 </div>
 
-                {/* Suggestions */}
-                <div className="flex flex-wrap items-center gap-1.5 mt-2.5">
-                  <span className="text-[11px] text-[var(--text-tertiary)] mr-1">
-                    Suggestions:
-                  </span>
-                  {popularSkills
-                    .filter((s) => !skills.includes(s))
+                <div className="flex flex-wrap items-center gap-1.5 text-[11.5px] text-[#6C6A65]">
+                  <span>Suggestions:</span>
+                  {POPULAR_SKILLS.filter((s) => !skills.includes(s))
                     .slice(0, 6)
-                    .map((item) => (
+                    .map((s) => (
                       <button
-                        key={item}
+                        key={s}
                         type="button"
-                        onClick={() => addSkill(item)}
-                        className="text-[11px] px-2 py-0.5 rounded-[var(--radius-sm)] bg-[var(--bg-tertiary)] hover:bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)] transition-colors cursor-pointer"
+                        onClick={() => addSkill(s)}
+                        className="px-2.5 py-0.5 rounded-sm bg-[#121418] hover:bg-[#1C1F24] border border-[#262930] text-[#9B9993] hover:text-[#F2F0EA] transition-colors cursor-pointer"
                       >
-                        + {item}
+                        + {s}
                       </button>
                     ))}
                 </div>
               </div>
 
-              {/* Primary Goals */}
-              <div>
-                <label className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-1.5 flex items-center gap-1.5">
-                  <Target className="w-3.5 h-3.5 text-[var(--accent-primary)]" />
-                  Primary Learning Goals & Notes
+              {/* Primary Learning Goals */}
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="profile-goals"
+                  className="flex items-center gap-1.5 font-mono-tech text-[10.5px] text-[#9B9993] uppercase tracking-wider"
+                >
+                  <Icon.Target className="w-3.5 h-3.5 text-[#E05A3A]" />
+                  PRIMARY LEARNING GOALS &amp; NOTES
                 </label>
                 <textarea
+                  id="profile-goals"
                   name="learningGoals"
                   rows={3}
                   value={formData.learningGoals}
                   onChange={handleChange}
                   placeholder="e.g. Preparing for an upcoming junior full-stack developer role, or learning how to train local LLMs from scratch."
-                  className="w-full px-3.5 py-2 bg-[var(--bg-tertiary)] border border-[var(--border-subtle)] rounded-[var(--radius-md)] text-sm text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:outline-none focus:border-[var(--accent-primary)] transition-colors"
+                  className="w-full p-3 rounded-md bg-[#1C1F24] border border-[#262930] focus:border-[#E05A3A] outline-none text-[13px] text-[#F2F0EA] placeholder:text-[#6C6A65] resize-none transition-colors"
                 />
               </div>
             </div>
           </div>
 
           {/* Submit */}
-          <div className="flex justify-end gap-3">
+          <div className="flex justify-end">
             <Button
               type="submit"
+              variant="primary"
               size="lg"
               disabled={isSaving}
-              className="min-w-[180px]"
+              className="min-w-[200px]"
             >
               {isSaving ? (
                 <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
+                  <Spinner className="w-4 h-4" />
                   Saving Preferences...
                 </>
               ) : (
                 <>
-                  <CheckCircle2 className="w-4 h-4" />
-                  Save Profile & Preferences
+                  <Icon.CheckCircle className="w-4 h-4" />
+                  Save Profile &amp; Preferences
                 </>
               )}
             </Button>

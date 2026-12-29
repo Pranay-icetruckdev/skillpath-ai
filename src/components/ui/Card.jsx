@@ -13,10 +13,9 @@ export default function Card({
     <div
       onClick={onClick}
       className={cn(
-        "rounded-[var(--radius-lg)] bg-[var(--bg-secondary)] border border-[var(--border-subtle)]",
-        "transition-all duration-200",
-        hover &&
-          "cursor-pointer hover:border-[var(--border-medium)] hover:shadow-[var(--shadow-elevated)] hover:-translate-y-0.5",
+        "rounded-lg bg-[#15171A] border border-[#262930]",
+        "transition-colors duration-150",
+        hover && "cursor-pointer hover:border-[#363A44]",
         onClick && "cursor-pointer",
         className
       )}

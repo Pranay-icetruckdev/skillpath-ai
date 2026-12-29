@@ -2,77 +2,86 @@
 
 /* ========================================
    SKILLPATH AI — DESIGN SYSTEM
-   Aesthetic: Precision Craft (Luxury Minimal × Playful Progression)
+   Aesthetic: Cartographic Editorial Dark
    ======================================== */
 
 :root {
-  /* Base surfaces — Charcoal/Black palette */
-  --bg-primary: #171717;        /* Background requested: #171717 */
-  --bg-secondary: #1C1C1C;      /* Secondary dark surface (Sidebar, navigation) */
-  --bg-tertiary: #222222;       /* Cards requested: #222222 */
-  --bg-elevated: #282828;       /* Elevated surfaces, dropdowns, card hover */
+  /* Base surfaces — Matte Obsidian / Slate palette */
+  --bg-primary: #0E0F11;        /* Primary canvas */
+  --bg-sidebar: #121418;        /* Sidebar & recessed panels */
+  --bg-secondary: #15171A;      /* Surface / Card */
+  --bg-tertiary: #15171A;       /* Surface / Card (backwards compat) */
+  --bg-elevated: #1C1F24;       /* Hover / Elevated surface */
 
   /* Borders */
-  --border-subtle: #2C2C2C;     /* Subtle border matching #222222 cards */
-  --border-medium: #3E3E3E;     /* Medium interactive border */
+  --border-subtle: #262930;     /* Hairline border */
+  --border-medium: #363A44;     /* Interactive hover border */
 
   /* Text */
-  --text-primary: #FAFAF9;      /* Text requested: #FAFAF9 */
-  --text-secondary: #A8A29E;    /* Warm stone gray */
-  --text-tertiary: #71717A;     /* Muted metadata (Zinc 500) */
-  --text-inverse: #171717;
+  --text-primary: #F2F0EA;      /* Warm alabaster */
+  --text-secondary: #9B9993;    /* Muted warm stone */
+  --text-tertiary: #6C6A65;     /* Technical metadata */
+  --text-inverse: #0E0F11;      /* Dark ink on accent fills */
 
-  /* Primary accent — Warm Amber */
-  --accent-primary: #FBBF24;          /* Accent requested: #FBBF24 */
-  --accent-primary-hover: #F59E0B;    /* Amber 500 */
-  --accent-glow: #FCD34D;             /* Amber 300 */
-  --accent-muted: rgba(251, 191, 36, 0.12); /* Subtle badge / active nav background */
+  /* Primary accent — Flat Vermilion */
+  --accent-primary: #E05A3A;          /* Vermilion accent */
+  --accent-primary-hover: #C94B2D;    /* Deep vermilion hover */
+  --accent-glow: #E05A3A;             /* Backwards compat alias (no neon glow) */
+  --accent-muted: rgba(224, 90, 58, 0.12);
 
-  /* Secondary warm accent */
-  --accent-secondary: #F59E0B;        /* Golden warm amber */
-  --accent-secondary-muted: rgba(245, 158, 11, 0.12);
+  /* Secondary accent */
+  --accent-secondary: #C94B2D;
+  --accent-secondary-muted: rgba(201, 75, 45, 0.12);
+
+  /* Semantic accents */
+  --danger: #D64545;
+  --danger-hover: #B93838;
+  --danger-muted: rgba(214, 69, 69, 0.12);
+  --star-accent: #D4A14A;
 
   /* Node states */
-  --node-completed: #10B981;          /* Emerald for completed topics */
-  --node-completed-glow: rgba(16, 185, 129, 0.25);
-  --node-current: #FBBF24;            /* Amber active node */
-  --node-current-glow: rgba(251, 191, 36, 0.45);
-  --node-available: #383838;
-  --node-available-hover: #484848;
-  --node-locked: #1E1E1E;
-  --node-locked-text: #52525B;
-  --node-milestone: #F59E0B;          /* Deep Amber milestone */
-  --node-milestone-glow: rgba(245, 158, 11, 0.35);
-  --node-final: #F97316;              /* Warm Orange-Amber capstone */
-  --node-final-glow: rgba(249, 115, 22, 0.35);
+  --node-completed: #10B981;
+  --node-completed-glow: rgba(16, 185, 129, 0.18);
+  --node-current: #E05A3A;
+  --node-current-glow: rgba(224, 90, 58, 0.25);
+  --node-available: #262930;
+  --node-available-hover: #363A44;
+  --node-locked: #121418;
+  --node-locked-text: #6C6A65;
+  --node-milestone: #E05A3A;
+  --node-milestone-glow: rgba(224, 90, 58, 0.2);
+  --node-final: #C94B2D;
+  --node-final-glow: rgba(201, 75, 45, 0.2);
 
   /* Spacing base */
   --space-unit: 4px;
 
-  /* Radius */
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
-  --radius-xl: 24px;
+  /* Radius — crisp architectural corners */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
 
   /* Transitions */
   --transition-fast: 150ms ease;
-  --transition-base: 250ms ease;
-  --transition-slow: 400ms ease;
+  --transition-base: 200ms ease;
+  --transition-slow: 350ms ease;
 
-  /* Shadows */
-  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--border-subtle);
-  --shadow-elevated: 0 12px 36px rgba(0, 0, 0, 0.7), 0 0 0 1px var(--border-subtle);
-  --shadow-glow-primary: 0 0 24px rgba(251, 191, 36, 0.25);
-  --shadow-glow-node: 0 0 24px var(--node-current-glow);
+  /* Shadows — restrained, matte, zero neon glow */
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.45), 0 0 0 1px var(--border-subtle);
+  --shadow-elevated: 0 12px 32px rgba(0, 0, 0, 0.65), 0 0 0 1px var(--border-subtle);
+  --shadow-glow-primary: none;
+  --shadow-glow-node: 0 0 0 4px rgba(224, 90, 58, 0.18);
 }
 
 /* Tailwind v4 theme extension */
 @theme inline {
   --color-background: var(--bg-primary);
   --color-foreground: var(--text-primary);
-  --font-sans: var(--font-dm-sans);
-  --font-display: var(--font-space-grotesk);
+  --font-sans: var(--font-plus-jakarta-sans), -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: var(--font-plus-jakarta-sans), -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: var(--font-instrument-serif), Georgia, serif;
+  --font-mono: var(--font-jetbrains-mono), monospace;
 }
 
 /* ========================================
@@ -85,32 +94,26 @@
 }
 
 body {
-  background: var(--bg-primary);
-  color: var(--text-primary);
-  font-family: var(--font-dm-sans), system-ui, sans-serif;
+  background-color: #0E0F11;
+  color: #F2F0EA;
+  font-family: var(--font-plus-jakarta-sans), -apple-system, BlinkMacSystemFont, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background-color: rgba(224, 90, 58, 0.3);
+  color: #F2F0EA;
 }
 
 /* ========================================
    KEYFRAME ANIMATIONS
    ======================================== */
 
-@keyframes pulse-glow {
-  0%, 100% {
-    box-shadow: 0 0 8px var(--node-current-glow), 0 0 24px var(--node-current-glow);
-    transform: scale(1);
-  }
-  50% {
-    box-shadow: 0 0 16px var(--node-current-glow), 0 0 40px var(--node-current-glow);
-    transform: scale(1.05);
-  }
-}
-
 @keyframes node-reveal {
   from {
     opacity: 0;
-    transform: scale(0.6) translateY(12px);
+    transform: scale(0.85) translateY(10px);
   }
   to {
     opacity: 1;
@@ -141,7 +144,7 @@ body {
     transform: translateY(0px);
   }
   50% {
-    transform: translateY(-8px);
+    transform: translateY(-6px);
   }
 }
 
@@ -151,7 +154,7 @@ body {
     opacity: 0;
   }
   50% {
-    transform: scale(1.2);
+    transform: scale(1.15);
   }
   100% {
     transform: scale(1);
@@ -162,7 +165,7 @@ body {
 @keyframes fade-up {
   from {
     opacity: 0;
-    transform: translateY(20px);
+    transform: translateY(16px);
   }
   to {
     opacity: 1;
@@ -184,24 +187,69 @@ body {
    ======================================== */
 
 .font-display {
-  font-family: var(--font-space-grotesk), system-ui, sans-serif;
+  font-family: var(--font-plus-jakarta-sans), -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.font-serif-editorial {
+  font-family: var(--font-instrument-serif), Georgia, serif;
+}
+
+.font-mono-tech {
+  font-family: var(--font-jetbrains-mono), monospace;
+}
+
+.bg-blueprint-grid {
+  background-size: 40px 40px;
+  background-image:
+    linear-gradient(to right, rgba(38, 41, 48, 0.45) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(38, 41, 48, 0.45) 1px, transparent 1px);
+}
+
+.bg-blueprint-dots {
+  background-size: 24px 24px;
+  background-image: radial-gradient(rgba(155, 153, 147, 0.18) 1px, transparent 1px);
+}
+
+input[type='range'].editorial-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  background: #262930;
+  border-radius: 2px;
+  outline: none;
+}
+
+input[type='range'].editorial-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #E05A3A;
+  border: 2px solid #0E0F11;
+  cursor: pointer;
+}
+
+input[type='range'].editorial-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #E05A3A;
+  border: 2px solid #0E0F11;
+  cursor: pointer;
 }
 
 .text-gradient {
-  background: linear-gradient(135deg, #FDE68A 0%, #FBBF24 50%, #F59E0B 100%);
+  background: linear-gradient(135deg, #F2F0EA 0%, #E05A3A 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 
 .glass-card {
-  background: rgba(34, 34, 34, 0.75);
-  backdrop-filter: blur(12px);
+  background: rgba(21, 23, 26, 0.88);
+  backdrop-filter: blur(10px);
   border: 1px solid var(--border-subtle);
-}
-
-.animate-pulse-glow {
-  animation: pulse-glow 2.5s ease-in-out infinite;
 }
 
 .animate-float {
@@ -211,9 +259,9 @@ body {
 .animate-shimmer {
   background: linear-gradient(
     90deg,
-    var(--bg-tertiary) 25%,
+    var(--bg-secondary) 25%,
     var(--bg-elevated) 50%,
-    var(--bg-tertiary) 75%
+    var(--bg-secondary) 75%
   );
   background-size: 200% 100%;
   animation: shimmer 2s infinite;
@@ -227,19 +275,19 @@ body {
 /* Path drawing for SVG */
 .path-completed {
   stroke: var(--node-completed);
-  stroke-opacity: 0.6;
+  stroke-opacity: 0.7;
 }
 
 .path-current {
   stroke: var(--accent-primary);
   stroke-dasharray: 8 4;
-  stroke-opacity: 0.8;
+  stroke-opacity: 0.85;
 }
 
 .path-locked {
   stroke: var(--border-subtle);
   stroke-dasharray: 4 8;
-  stroke-opacity: 0.3;
+  stroke-opacity: 0.45;
 }
 
 /* ========================================

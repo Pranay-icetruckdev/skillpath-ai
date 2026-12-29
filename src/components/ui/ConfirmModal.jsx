@@ -1,7 +1,8 @@
 "use client";
 
 import { motion, AnimatePresence } from "motion/react";
-import { AlertTriangle, X, ShieldAlert, Star } from "lucide-react";
+import { AlertTriangle, X, ShieldAlert } from "lucide-react";
+import { Icon } from "./EditorialIcons";
 import Button from "./Button";
 
 export default function ConfirmModal({
@@ -17,102 +18,106 @@ export default function ConfirmModal({
   cancelText = "Keep Sharing on Explore",
   isLoading = false,
 }) {
-  if (!isOpen) return null;
-
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-        {/* Backdrop */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          onClick={onClose}
-          className="absolute inset-0 bg-black/80 backdrop-blur-sm"
-        />
-
-        {/* Modal Dialog */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.95, y: 15 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.95, y: 15 }}
-          transition={{ duration: 0.2 }}
-          className="relative w-full max-w-md rounded-[var(--radius-xl)] bg-[var(--bg-secondary)] border border-[var(--border-subtle)] shadow-[var(--shadow-elevated)] overflow-hidden z-10"
-        >
-          {/* Top subtle amber glow bar */}
-          <div
-            className="h-1 w-full"
-            style={{
-              background:
-                "linear-gradient(90deg, var(--accent-primary), var(--accent-secondary))",
-            }}
+      {isOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          {/* Backdrop */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={onClose}
+            className="absolute inset-0 bg-black/80 backdrop-blur-sm"
           />
 
-          <div className="p-6">
-            {/* Header */}
-            <div className="flex items-start justify-between gap-4 mb-4">
-              <div className="w-10 h-10 rounded-full bg-amber-500/10 border border-amber-500/20 flex items-center justify-center flex-shrink-0">
-                <ShieldAlert className="w-5 h-5 text-[var(--accent-primary)]" />
-              </div>
-              <button
-                type="button"
-                onClick={onClose}
-                className="p-1.5 rounded-[var(--radius-sm)] text-[var(--text-tertiary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-tertiary)] transition-colors cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
+          {/* Modal Dialog */}
+          <motion.div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="confirm-modal-title"
+            initial={{ opacity: 0, scale: 0.96, y: 12 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.96, y: 12 }}
+            transition={{ duration: 0.18 }}
+            className="relative w-full max-w-md rounded-lg bg-[#15171A] border border-[#262930] overflow-hidden z-10"
+          >
+            {/* Top crisp vermilion hairline accent */}
+            <div className="h-[2px] w-full bg-[#E05A3A]" />
 
-            <h3 className="font-display text-xl font-bold text-[var(--text-primary)] mb-2">
-              {title}
-            </h3>
-
-            {roadmapTitle && (
-              <p className="text-sm font-medium text-[var(--accent-primary)] mb-3">
-                &ldquo;{roadmapTitle}&rdquo;
-              </p>
-            )}
-
-            <p className="text-sm text-[var(--text-secondary)] leading-relaxed mb-4">
-              {description}
-            </p>
-
-            {/* Stars & Reward Notice Box */}
-            <div className="p-3.5 rounded-[var(--radius-md)] bg-[var(--accent-muted)]/60 border border-[var(--accent-primary)]/20 mb-6">
-              {starsCount > 0 && (
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--accent-primary)] mb-1.5">
-                  <Star className="w-4 h-4 fill-amber-400 text-amber-400 flex-shrink-0" />
-                  <span>Currently has {starsCount} community {starsCount === 1 ? "star" : "stars"}!</span>
+            <div className="p-6">
+              {/* Header */}
+              <div className="flex items-start justify-between gap-4 mb-4">
+                <div className="w-10 h-10 rounded-md bg-[#E05A3A]/10 border border-[#E05A3A]/25 flex items-center justify-center flex-shrink-0">
+                  <ShieldAlert className="w-5 h-5 text-[#E05A3A]" />
                 </div>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  aria-label="Close modal"
+                  className="p-1.5 rounded-sm text-[#6C6A65] hover:text-[#F2F0EA] hover:bg-[#1C1F24] border border-transparent hover:border-[#262930] transition-colors cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <h3
+                id="confirm-modal-title"
+                className="text-lg font-semibold tracking-tight text-[#F2F0EA] mb-2"
+              >
+                {title}
+              </h3>
+
+              {roadmapTitle && (
+                <p className="font-mono-tech text-[12px] text-[#E05A3A] mb-3">
+                  &ldquo;{roadmapTitle}&rdquo;
+                </p>
               )}
-              <div className="flex items-start gap-2 text-xs text-[var(--text-secondary)] leading-relaxed">
-                <AlertTriangle className="w-4 h-4 text-[var(--accent-primary)] flex-shrink-0 mt-0.5" />
-                <span>{rewardNotice}</span>
+
+              <p className="text-[13.5px] text-[#9B9993] leading-relaxed mb-4">
+                {description}
+              </p>
+
+              {/* Stars & Reward Notice Box */}
+              <div className="p-3.5 rounded-md bg-[#121418] border border-[#262930] mb-6">
+                {starsCount > 0 && (
+                  <div className="flex items-center gap-1.5 font-mono-tech text-[11px] text-[#D4A14A] mb-1.5">
+                    <Icon.Star className="w-3.5 h-3.5 flex-shrink-0" filled />
+                    <span>
+                      {starsCount} community {starsCount === 1 ? "star" : "stars"}
+                    </span>
+                  </div>
+                )}
+                <div className="flex items-start gap-2 text-[12px] text-[#9B9993] leading-relaxed">
+                  <AlertTriangle className="w-4 h-4 text-[#E05A3A] flex-shrink-0 mt-0.5" />
+                  <span>{rewardNotice}</span>
+                </div>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex flex-col-reverse sm:flex-row items-center gap-2.5">
+                <Button
+                  variant="danger"
+                  size="md"
+                  onClick={onConfirm}
+                  disabled={isLoading}
+                  className="w-full sm:w-auto"
+                >
+                  {confirmText}
+                </Button>
+                <Button
+                  variant="primary"
+                  size="md"
+                  className="w-full sm:flex-1"
+                  onClick={onClose}
+                >
+                  {cancelText}
+                </Button>
               </div>
             </div>
-
-            {/* Action Buttons */}
-            <div className="flex flex-col-reverse sm:flex-row items-center gap-2.5">
-              <button
-                type="button"
-                onClick={onConfirm}
-                disabled={isLoading}
-                className="w-full sm:w-auto px-4 py-2.5 rounded-[var(--radius-md)] text-xs font-semibold text-neutral-400 hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer border border-transparent"
-              >
-                {confirmText}
-              </button>
-              <Button
-                variant="primary"
-                size="md"
-                className="w-full sm:flex-1"
-                onClick={onClose}
-              >
-                {cancelText}
-              </Button>
-            </div>
-          </div>
-        </motion.div>
-      </div>
+          </motion.div>
+        </div>
+      )}
     </AnimatePresence>
   );
 }
